@@ -49,10 +49,15 @@ if not SECRET_KEY or SECRET_KEY.startswith('replace-with-'):
     else:
         raise ImproperlyConfigured('DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is False.')
 
-ALLOWED_HOSTS = _env_list('DJANGO_ALLOWED_HOSTS', ['127.0.0.1', 'localhost'] if DEBUG else [])
+ALLOWED_HOSTS = _env_list(
+    'DJANGO_ALLOWED_HOSTS',
+    ['127.0.0.1', 'localhost'] if DEBUG else ['corecraftr-api.vercel.app', 'corecraftr-frontend.vercel.app', '.vercel.app'],
+)
 CSRF_TRUSTED_ORIGINS = _env_list(
     'DJANGO_CSRF_TRUSTED_ORIGINS',
-    ['http://127.0.0.1:8000', 'http://localhost:8000'] if DEBUG else [],
+    ['http://127.0.0.1:8000', 'http://localhost:8000']
+    if DEBUG
+    else ['https://corecraftr-frontend.vercel.app', 'https://corecraftr-api.vercel.app'],
 )
 
 
@@ -209,6 +214,8 @@ X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True
 
 if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    USE_X_FORWARDED_HOST = True
     SECURE_SSL_REDIRECT = _env_bool('SECURE_SSL_REDIRECT', default=True)
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

@@ -1,0 +1,20 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://corecraftr-api.vercel.app/api/:path*"
+    },
+    {
+      "source": "/media/:path*",
+      "destination": "https://corecraftr-api.vercel.app/media/:path*"
+    },
+    {
+      "source": "/static/:path*",
+      "destination": "https://corecraftr-api.vercel.app/static/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
