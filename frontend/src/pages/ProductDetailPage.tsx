@@ -114,12 +114,14 @@ export function ProductDetailPage() {
       <div className="grid gap-10 lg:grid-cols-12">
         {/* Image Gallery */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="neu-surface flex aspect-[4/3] items-center justify-center overflow-hidden rounded-3xl p-8">
-            <img
-              src={activeImage || p.image_url}
-              alt={p.name}
-              className="max-h-full max-w-full object-contain transition-transform duration-300 hover:scale-105"
-            />
+          <div className="neu-surface overflow-hidden rounded-3xl p-4 sm:p-5">
+            <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-white p-6">
+              <img
+                src={activeImage || p.image_url}
+                alt={p.name}
+                className="max-h-full max-w-full object-contain transition-transform duration-300 hover:scale-105"
+              />
+            </div>
           </div>
 
           {gallery.length > 1 && (
@@ -129,10 +131,10 @@ export function ProductDetailPage() {
                   key={img.id}
                   type="button"
                   onClick={() => setActiveImage(img.url)}
-                  className={`h-20 w-24 shrink-0 overflow-hidden rounded-2xl border p-2 transition-all ${
+                  className={`h-20 w-24 shrink-0 overflow-hidden rounded-2xl border bg-white p-2 transition-all ${
                     activeImage === img.url
-                      ? 'border-[var(--orange)] bg-[var(--surface)]'
-                      : 'border-[var(--border)] bg-[var(--elevated)] opacity-75 hover:opacity-100'
+                      ? 'border-[var(--orange)] ring-2 ring-[var(--orange)]/30'
+                      : 'border-[var(--border)] opacity-75 hover:opacity-100'
                   }`}
                 >
                   <img src={img.url} alt={img.alt_text} className="h-full w-full object-contain" />

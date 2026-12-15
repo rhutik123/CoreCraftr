@@ -50,8 +50,11 @@ export function ProductCard({ product, onCompareChange, onWishlistChange }: Prod
   return (
     <SpotlightCard className="group flex h-full flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--blue)]/50">
       {/* Image Header */}
-      <div className="relative aspect-[4/3] overflow-hidden bg-[var(--elevated)]/60 p-4">
-        <Link to={`/product/${product.id}`} className="block h-full w-full">
+      <div className="relative aspect-[4/3] overflow-hidden bg-[var(--elevated)]/40 p-3">
+        <Link
+          to={`/product/${product.id}`}
+          className="flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-white p-3 shadow-sm"
+        >
           <img
             src={product.image_url}
             alt={product.name}
@@ -61,7 +64,7 @@ export function ProductCard({ product, onCompareChange, onWishlistChange }: Prod
         </Link>
 
         {/* Top badges */}
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+        <div className="absolute left-5 top-5 flex flex-wrap gap-1.5">
           {product.discount_percent > 0 && (
             <span className="rounded-lg bg-[var(--orange)] px-2 py-0.5 font-mono-tech text-[11px] font-bold text-white">
               -{product.discount_percent}%
@@ -75,7 +78,7 @@ export function ProductCard({ product, onCompareChange, onWishlistChange }: Prod
         </div>
 
         {/* Quick Action Pills */}
-        <div className="absolute right-3 top-3 flex flex-col gap-1.5">
+        <div className="absolute right-5 top-5 flex flex-col gap-1.5">
           <button
             type="button"
             onClick={handleWishlist}

@@ -446,7 +446,11 @@ export function PCBuilderPage() {
                 >
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-4 min-w-0">
-                      <div className="neu-inset flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl p-2">
+                      <div
+                        className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] p-1.5 ${
+                          comp ? 'bg-white' : 'neu-inset'
+                        }`}
+                      >
                         {comp ? (
                           <img
                             src={comp.product.image_url}

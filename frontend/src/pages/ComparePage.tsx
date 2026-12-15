@@ -98,11 +98,13 @@ export function ComparePage() {
                 {products.map((p) => (
                   <th key={p.id} className="p-3 align-top">
                     <div className="neu-elevated rounded-2xl p-4">
-                      <img
-                        src={p.image_url}
-                        alt={p.name}
-                        className="mx-auto h-28 w-28 object-contain"
-                      />
+                      <div className="mx-auto flex h-28 w-28 items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-white p-2">
+                        <img
+                          src={p.image_url}
+                          alt={p.name}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
                       <Link
                         to={`/product/${p.id}`}
                         className="mt-3 block font-display text-sm font-bold hover:text-[var(--orange)]"

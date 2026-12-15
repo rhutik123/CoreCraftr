@@ -187,7 +187,7 @@ export function CartPage() {
                   <div className="flex items-center gap-4 min-w-0">
                     <Link
                       to={`/product/${item.product.id}`}
-                      className="neu-inset h-20 w-20 shrink-0 overflow-hidden rounded-xl p-2"
+                      className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[var(--border)] bg-white p-1.5"
                     >
                       <img
                         src={item.product.image_url}

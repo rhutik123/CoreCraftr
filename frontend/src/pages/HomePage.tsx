@@ -137,7 +137,7 @@ export function HomePage() {
                     <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </div>
-                <div className="mt-4 flex h-28 items-center justify-center overflow-hidden rounded-xl bg-[var(--elevated)]/70 p-3">
+                <div className="mt-4 flex h-28 items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-white p-2.5">
                   <img
                     src={categoryThumb(cat.component_slot)}
                     alt={cat.name}
