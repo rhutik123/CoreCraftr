@@ -1834,7 +1834,13 @@ class Command(BaseCommand):
                 HardwareSpecProfile.objects.update_or_create(product=prod, defaults=meta['spec'])
 
         def _resolve_seeded_product_image(item: dict, component_slot: str) -> str:
-            """Select realistic studio product photography matching the hardware category and model."""
+            """Use product-specific photo in static/images/products/<sku>.jpg when present, else slot fallback."""
+            import os, re
+            from django.conf import settings
+            safe_sku = re.sub(r'[^a-zA-Z0-9_-]+', '_', item.get('sku', '')).lower()
+            sku_rel = f'images/products/{safe_sku}.jpg'
+            if safe_sku and os.path.exists(os.path.join(settings.BASE_DIR, 'static', sku_rel)):
+                return sku_rel
             name_lower = (item.get('name') or '').lower()
             brand_lower = (item.get('brand') or '').lower()
             if component_slot == 'cpu':
