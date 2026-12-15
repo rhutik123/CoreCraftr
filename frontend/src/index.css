@@ -1,0 +1,225 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root,
+html.light {
+  --bg: #F4F6F8;
+  --surface: #FFFFFF;
+  --elevated: #E9EDF2;
+  --border: #DCE2E9;
+  --text-primary: #18212D;
+  --text-secondary: #526072;
+  --orange: #E9672C;
+  --orange-glow: rgba(233, 103, 44, 0.16);
+  --blue: #287DD6;
+  --blue-glow: rgba(40, 125, 214, 0.15);
+
+  --neu-shadow-dark: rgba(163, 177, 198, 0.42);
+  --neu-shadow-light: rgba(255, 255, 255, 0.92);
+  --neu-raised: 6px 6px 14px rgba(163, 177, 198, 0.35), -5px -5px 12px rgba(255, 255, 255, 0.88);
+  --neu-raised-sm: 3px 3px 8px rgba(163, 177, 198, 0.32), -3px -3px 8px rgba(255, 255, 255, 0.85);
+  --neu-inset: inset 3px 3px 7px rgba(163, 177, 198, 0.38), inset -3px -3px 7px rgba(255, 255, 255, 0.85);
+  --neu-press: inset 2px 2px 5px rgba(163, 177, 198, 0.45), inset -2px -2px 5px rgba(255, 255, 255, 0.8);
+
+  --status-ok-text: #065F46;
+  --status-ok-bg: #ECFDF5;
+  --status-ok-border: #6EE7B7;
+
+  --status-warn-text: #78350F;
+  --status-warn-bg: #FEF3C7;
+  --status-warn-border: #D97706;
+
+  --status-err-text: #881337;
+  --status-err-bg: #FFE4E6;
+  --status-err-border: #E11D48;
+
+  --status-info-text: #1E40AF;
+  --status-info-bg: #EFF6FF;
+  --status-info-border: #60A5FA;
+}
+
+html.dark {
+  --bg: #121821;
+  --surface: #1A222E;
+  --elevated: #222C3B;
+  --border: #324054;
+  --text-primary: #F1F5F9;
+  --text-secondary: #A6B4C6;
+  --orange: #F47738;
+  --orange-glow: rgba(244, 119, 56, 0.24);
+  --blue: #62A6F8;
+  --blue-glow: rgba(98, 166, 248, 0.22);
+
+  --neu-shadow-dark: rgba(6, 10, 16, 0.55);
+  --neu-shadow-light: rgba(56, 70, 92, 0.28);
+  --neu-raised: 7px 7px 16px rgba(6, 10, 16, 0.5), -4px -4px 12px rgba(56, 70, 92, 0.24);
+  --neu-raised-sm: 4px 4px 10px rgba(6, 10, 16, 0.45), -2px -2px 8px rgba(56, 70, 92, 0.22);
+  --neu-inset: inset 3px 3px 8px rgba(6, 10, 16, 0.55), inset -3px -3px 8px rgba(56, 70, 92, 0.2);
+  --neu-press: inset 3px 3px 7px rgba(6, 10, 16, 0.65), inset -2px -2px 5px rgba(56, 70, 92, 0.2);
+
+  --status-ok-text: #6EE7B7;
+  --status-ok-bg: rgba(16, 185, 129, 0.14);
+  --status-ok-border: rgba(16, 185, 129, 0.4);
+
+  --status-warn-text: #FCD34D;
+  --status-warn-bg: rgba(245, 158, 11, 0.15);
+  --status-warn-border: rgba(245, 158, 11, 0.45);
+
+  --status-err-text: #FDA4AF;
+  --status-err-bg: rgba(244, 63, 94, 0.15);
+  --status-err-border: rgba(244, 63, 94, 0.45);
+
+  --status-info-text: #93C5FD;
+  --status-info-bg: rgba(98, 166, 248, 0.14);
+  --status-info-border: rgba(98, 166, 248, 0.4);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-tech {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+/* Refined Neumorphic Primitives */
+.neu-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-raised);
+}
+
+.neu-elevated {
+  background-color: var(--elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
+}
+
+.neu-inset {
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-inset);
+}
+
+.neu-control {
+  background-color: var(--elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.neu-control:hover {
+  border-color: var(--blue);
+}
+
+.neu-control:active {
+  transform: translateY(1px);
+  box-shadow: var(--neu-press);
+}
+
+.neu-pill-active {
+  background-color: var(--surface);
+  border: 1px solid var(--orange);
+  box-shadow: var(--neu-inset), 0 0 0 1px var(--orange-glow);
+  color: var(--orange);
+}
+
+.btn-accent-orange {
+  background: linear-gradient(135deg, var(--orange), #d95a1f);
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px var(--orange-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease;
+}
+
+.btn-accent-orange:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px var(--orange-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.btn-accent-orange:active {
+  transform: translateY(1px);
+}
+
+.btn-accent-blue {
+  background: linear-gradient(135deg, var(--blue), #1e6bc4);
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px var(--blue-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.16s ease;
+}
+
+.btn-accent-blue:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+/* High-contrast semantic status banners */
+.status-compatible {
+  color: var(--status-ok-text);
+  background-color: var(--status-ok-bg);
+  border-color: var(--status-ok-border);
+}
+.status-warning {
+  color: var(--status-warn-text);
+  background-color: var(--status-warn-bg);
+  border-color: var(--status-warn-border);
+}
+.status-incompatible {
+  color: var(--status-err-text);
+  background-color: var(--status-err-bg);
+  border-color: var(--status-err-border);
+}
+.status-unknown {
+  color: var(--status-info-text);
+  background-color: var(--status-info-bg);
+  border-color: var(--status-info-border);
+}
+
+/* Subtle dot-matrix technical backdrop */
+.tech-grid-bg {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
