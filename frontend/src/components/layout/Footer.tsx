@@ -45,7 +45,7 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           <div className="col-span-2 md:col-span-1">
             <Link to="/" className="flex items-center gap-2">
-              <img src="/static/images/corecraftr-mark.svg" alt="CoreCraftr" className="h-7 w-7" />
+              <img src="/images/corecraftr-mark.svg" alt="CoreCraftr" className="h-7 w-7" />
               <span className="font-display text-lg font-bold">
                 Core<span className="text-[var(--orange)]">Craftr</span>
               </span>

@@ -81,7 +81,7 @@ export function Navbar() {
         <Link to="/" className="flex min-w-0 shrink items-center gap-2 group">
           <div className="neu-control flex h-9 w-9 shrink-0 items-center justify-center rounded-xl p-1.5 sm:h-10 sm:w-10">
             <img
-              src="/static/images/corecraftr-mark.svg"
+              src="/images/corecraftr-mark.svg"
               alt="CoreCraftr"
               className="h-full w-full object-contain"
             />
