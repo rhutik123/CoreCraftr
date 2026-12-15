@@ -1833,13 +1833,35 @@ class Command(BaseCommand):
                 Inventory.objects.get_or_create(product=prod, defaults={'quantity': 10})
                 HardwareSpecProfile.objects.update_or_create(product=prod, defaults=meta['spec'])
 
+        def _resolve_seeded_product_image(item: dict, component_slot: str) -> str:
+            """Select realistic studio product photography matching the hardware category and model."""
+            name_lower = (item.get('name') or '').lower()
+            brand_lower = (item.get('brand') or '').lower()
+            if component_slot == 'cpu':
+                return 'images/products/cpu-studio.jpg' if 'intel' in brand_lower else 'images/products/cpu-desktop.jpg'
+            if component_slot == 'motherboard':
+                return 'images/products/motherboard-kit.jpg' if ('m-' in name_lower or 'matx' in name_lower or 'micro' in name_lower or 'b450m' in name_lower or 'b760m' in name_lower or 'b650m' in name_lower) else 'images/products/motherboard-atx.jpg'
+            if component_slot == 'ram':
+                return 'images/products/ram-ddr5.jpg'
+            if component_slot == 'gpu':
+                high_end = any(k in name_lower for k in ('4070', '4080', '4090', '7800', '7900', '7700', 'gaming oc', 'tuf'))
+                return 'images/products/gpu-triple.jpg' if high_end else 'images/products/gpu-dual.jpg'
+            if component_slot == 'storage':
+                return 'images/products/ssd-nvme.jpg'
+            if component_slot == 'psu':
+                return 'images/products/psu-modular.jpg'
+            if component_slot == 'case':
+                return 'images/products/case-workstation.jpg'
+            return f'images/categories/{component_slot}.svg'
+
+
         # Upsert curated hardware items
         created_count = 0
         updated_count = 0
         for item in build_catalog_items():
             cat_obj = cat_map[item['category']]
             brand_obj = brand_map[item['brand']]
-            slot_img = f'images/categories/{cat_obj.component_slot}.svg'
+            slot_img = _resolve_seeded_product_image(item, cat_obj.component_slot)
 
             prod, created = Product.objects.update_or_create(
                 sku=item['sku'],
