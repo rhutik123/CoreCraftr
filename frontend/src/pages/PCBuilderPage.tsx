@@ -40,7 +40,7 @@ export function PCBuilderPage() {
   const [busy, setBusy] = useState(false);
 
   // Beginner form state
-  const [budget, setBudget] = useState(65000);
+  const [budget, setBudget] = useState('65000');
   const [primaryUse, setPrimaryUse] = useState('gaming');
   const [priority, setPriority] = useState('balanced');
   const [upgradeability, setUpgradeability] = useState('moderate');
@@ -70,7 +70,7 @@ export function PCBuilderPage() {
       setWorkspace(data);
       const qBudget = searchParams.get('budget');
       const qUse = searchParams.get('use');
-      setBudget(qBudget ? Number(qBudget) : data.build.budget || 65000);
+      setBudget(String(qBudget ? Number(qBudget) || 65000 : data.build.budget || 65000));
       setPrimaryUse(qUse || data.build.primary_use || 'gaming');
       setPriority(data.build.priority_preference || 'balanced');
       setUpgradeability(data.build.upgradeability_preference || 'moderate');
@@ -108,12 +108,19 @@ export function PCBuilderPage() {
   };
 
   const handleRecommend = async () => {
+    const trimmedBudget = budget.trim();
+    const parsedBudget = Number(trimmedBudget);
+    if (!trimmedBudget || !Number.isFinite(parsedBudget) || parsedBudget <= 0) {
+      pushToast('error', 'Please enter a valid target budget before generating a build.');
+      return;
+    }
+
     setBusy(true);
     try {
       const data = await apiRequest<BuilderWorkspace>('/api/builder/recommend/', {
         method: 'POST',
         body: JSON.stringify({
-          budget,
+          budget: parsedBudget,
           primary_use: primaryUse,
           priority_preference: priority,
           upgradeability_preference: upgradeability,
@@ -347,7 +354,8 @@ export function PCBuilderPage() {
                     min={15000}
                     step={1000}
                     value={budget}
-                    onChange={(e) => setBudget(Number(e.target.value))}
+                    onChange={(e) => setBudget(e.target.value)}
+                    placeholder="e.g. 65000"
                     className="neu-inset mt-1.5 w-full rounded-xl px-3.5 py-2.5 font-mono-tech text-sm font-semibold focus:outline-none"
                   />
                 </div>
