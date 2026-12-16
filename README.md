@@ -1,631 +1,1547 @@
 <div align="center">
-  <img src="static/images/corecraftr-mark.svg" alt="CoreCraftr logo" width="88" height="88" />
-  <h1>CoreCraftr</h1>
-  <p><strong>Build Smarter. Build Better.</strong></p>
-  <p>A hardware store, an intelligent PC builder, and an inventory workbench — working together in one Django application.</p>
-  <p>
-    <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" />
-    <img alt="Django 5.2" src="https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white" />
-    <img alt="Tailwind CSS v4" src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white" />
-    <img alt="PostgreSQL and SQLite" src="https://img.shields.io/badge/Database-PostgreSQL%20%7C%20SQLite-4169E1?logo=postgresql&logoColor=white" />
-    <img alt="Pytest" src="https://img.shields.io/badge/Tests-Pytest-0A9EDC?logo=pytest&logoColor=white" />
-  </p>
-  <p>
-    <a href="ARCHITECTURE.md">Architecture</a> ·
-    <a href="FRONTEND_DESIGN.md">Frontend design system</a> ·
-    <a href="https://github.com/rhutik123/CoreCraftr">GitHub repository</a>
-  </p>
+
+<img src="static/images/corecraftr-mark.svg" width="90" alt="CoreCraftr Logo">
+
+# CoreCraftr
+
+### Build Smarter. Build Better.
+
+**Computer Hardware E-Commerce · Intelligent PC Builder · Inventory Management**
+
+A full-stack computer hardware platform that combines product discovery, intelligent PC building, deterministic hardware compatibility checking, AI-assisted recommendations and inventory management.
+
+<br>
+
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-5.2-092E20?style=for-the-badge&logo=django&logoColor=white)
+![DRF](https://img.shields.io/badge/DRF-3.16-A30000?style=for-the-badge&logo=django&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+
+<br>
+
+[GitHub Repository](https://github.com/rhutik123/CoreCraftr)
+
+**Explore hardware. Plan with confidence. Build smarter.**
+
 </div>
 
 ---
 
-## ✨ What is CoreCraftr?
+# 📖 Table of Contents
 
-**CoreCraftr** is a modular Django application for exploring computer hardware, planning compatible PC builds, and managing the products and stock behind a hardware storefront.
-
-It brings three connected experiences into one place:
-
-- **For shoppers:** discover components, compare specifications, build a PC, check a cart for hardware conflicts, and place demo orders.
-- **For PC builders:** get a guided starting point or choose every component manually, with compatibility feedback based on structured hardware data.
-- **For store operators:** manage categories, products, specifications, images, inventory, CSV batches, staff access, and audit history from a dedicated portal.
-
-The project is designed around one important principle: **hardware compatibility should be explainable and verifiable.** AI can help with recommendations and research, but it does not decide whether two components physically or electrically fit together. That decision belongs to the deterministic compatibility engine and the data available in the catalogue.
-
-## 🧭 Contents
-
-- [Core ideas](#-core-ideas)
+- [Overview](#-overview)
+- [The Problem](#-the-problem)
+- [Core Design Principles](#-core-design-principles)
 - [Features](#-features)
-- [How compatibility works](#-how-compatibility-works)
-- [Application architecture](#-application-architecture)
-- [Technology stack](#-technology-stack)
-- [Getting started](#-getting-started)
-- [Configuration](#-configuration)
-- [Using the application](#-using-the-application)
+  - [Hardware Storefront](#1--hardware-storefront)
+  - [Intelligent PC Builder](#2--intelligent-pc-builder)
+  - [Hardware Compatibility Engine](#3--deterministic-hardware-compatibility-engine)
+  - [AI Integration](#4--ai-powered-recommendations-and-specification-research)
+  - [Management Portal](#5--owner-and-inventory-management-portal)
+  - [Shopping Cart and Checkout](#6--shopping-cart-and-checkout)
+  - [Customer Accounts](#7--customer-accounts)
+- [Technology Stack](#-technology-stack)
+- [System Architecture](#-system-architecture)
+- [Project Structure](#-project-structure)
+- [Installation and Setup](#-installation-and-setup)
+- [Backend Configuration](#-backend-configuration)
+- [Running the Application](#-running-the-application)
+- [Database and Data Seeding](#-database-and-data-seeding)
 - [PC Builder API](#-pc-builder-api)
-- [CSV catalogue format](#-csv-catalogue-format)
-- [Tests and quality checks](#-tests-and-quality-checks)
-- [Security and production notes](#-security-and-production-notes)
-- [Current limitations](#-current-limitations)
-- [Possible next steps](#-possible-next-steps)
+- [Database Design](#-database-design)
+- [Security and Data Integrity](#-security-and-data-integrity)
+- [Testing](#-testing)
+- [Deployment](#-deployment)
+- [Current Limitations](#-current-limitations)
+- [Future Improvements](#-future-improvements)
+- [Developer](#-developer)
 
 ---
 
-## 🧠 Core ideas
+# 🚀 Overview
 
-### 1. Compatibility is not a chatbot answer
+**CoreCraftr** is a full-stack computer hardware e-commerce platform with an intelligent PC configuration system.
 
-The `CompatibilityEngine` evaluates structured component specifications using explicit rules. It can report a confirmed match, a conflict, a warning, or insufficient information. It does not ask an LLM to invent a compatibility result.
+It brings together three major experiences:
 
-### 2. Missing information stays visible
+1. **Hardware Storefront:** Browse, search, filter, compare and purchase computer components.
+2. **Intelligent PC Builder:** Configure a complete PC through guided or manual component selection, with real-time compatibility feedback.
+3. **Inventory Management:** Manage hardware products, specifications, categories, stock, pricing, staff access and operational records.
 
-A product with incomplete specifications should not silently appear compatible. CoreCraftr uses an `unknown` state when the available catalogue data cannot support a reliable conclusion. This makes data quality part of the user experience rather than hiding it.
+Building a PC involves more than selecting expensive components. A processor must be supported by the motherboard, memory must match the platform, the graphics card must physically fit inside the case, and the power supply must provide sufficient capacity and connectors.
 
-### 3. Beginner and Expert modes share one build
+CoreCraftr addresses these challenges using structured hardware specifications and a deterministic compatibility engine.
 
-The guided Beginner experience and the slot-by-slot Expert experience work with the same active `PCBuild`. Switching modes changes the way a shopper works; it does not discard the components already selected.
+Optional AI integration adds another layer of assistance through product recommendations, compatibility explanations and product specification research.
 
-### 4. AI suggestions are constrained by the catalogue
-
-Optional AI recommendations must resolve to real, active, in-stock products in the correct component category. Proposed builds are checked by the compatibility engine before they are accepted. When AI is unavailable or its response fails validation, deterministic recommendations and manual workflows remain available.
-
----
-
-## 🚀 Features
-
-### 🛍️ Storefront and product discovery — `store`
-
-- **Structured hardware catalogue:** 13 starter categories covering processors, motherboards, RAM, graphics cards, storage, power supplies, cases, coolers, case fans, monitors, keyboards, mice, and accessories.
-- **Product specifications:** structured hardware profiles, additional product specifications, brand/category relationships, product status, and multiple product images.
-- **Search and filters:** search the catalogue and narrow results with category, brand, price, stock, socket, memory-generation, and other relevant filters.
-- **Product comparison:** compare up to four products from the same category in a side-by-side specification matrix, with differences made easier to spot.
-- **Guest and customer carts:** add products without creating an account. A guest cart can be merged into the customer's cart after login.
-- **Cart compatibility review:** check internal PC components together, review Beginner- and Expert-oriented explanations, and see catalogue-backed replacement suggestions. Compatibility warnings are informative; they do not automatically block checkout.
-- **Checkout and orders:** totals are recalculated on the server, stock is checked again, and inventory deductions happen inside a database transaction. Orders retain product-name and price snapshots.
-- **Customer account features:** registration, login/logout, password reset, profile and delivery details, order history, and a persistent wishlist.
-- **Indian currency presentation:** prices are formatted in Indian Rupees (INR).
-
-### 🧩 Intelligent PC Builder — `pc_builder`
-
-The PC Builder provides two ways to assemble a system.
-
-| Mode | Designed for | What it does |
-| :--- | :--- | :--- |
-| **Beginner** | First-time builders or shoppers who want guidance | Starts with budget, workload, priorities, upgrade preferences, preferred brands, and optional peripherals. It explains suggested parts and trade-offs. |
-| **Expert** | Users who already know the components they want | Provides a direct component-slot picker, technical filters, a compatible-only option, item status indicators, and smart alternatives. |
-
-Both modes use the same active build. The builder also supports:
-
-- Selecting, replacing, removing, and reviewing components by slot.
-- Compatibility summaries and estimated system power requirements.
-- Smart alternatives such as cheaper, similar, or higher-tier options where catalogue data supports them.
-- Saving build snapshots for authenticated users.
-- Loading or deleting saved builds.
-- Adding a complete build to the shopping cart in one action.
-
-### 🔬 Deterministic hardware compatibility engine
-
-The compatibility engine is shared by the PC Builder and the storefront cart. It evaluates the component relationships represented in the database and returns one of four states:
-
-| State | Meaning |
-| :--- | :--- |
-| **Compatible** | The available specifications support the combination. |
-| **Warning** | The combination may work, but a condition, limitation, or trade-off needs attention. |
-| **Incompatible** | A defined rule identifies a conflict. |
-| **Unknown** | The catalogue does not contain enough information to make a reliable determination. |
-
-Checks include:
-
-- **CPU and motherboard:** socket matching, chipset/CPU family support, motherboard CPU support overrides, and BIOS notes.
-- **Memory:** DDR generation, DIMM slots, supported capacity, CPU memory support, and JEDEC versus XMP/EXPO speed advisories.
-- **Graphics card and case:** graphics card length compared with the case's supported GPU clearance.
-- **CPU cooler:** socket support, stock-cooler availability, cooler height, radiator clearance, and thermal capacity information.
-- **Motherboard and case:** motherboard form-factor support.
-- **Storage:** M.2 NVMe/SATA slots, SATA ports, drive-bay constraints, and slot-sharing notes.
-- **Power supply:** estimated system peak power, wattage headroom, PSU size, and required PCIe/12VHPWR power connectors.
-- **Build advisories:** missing integrated graphics when no dedicated GPU is selected, and single-channel memory configurations.
-
-The engine does not treat a shared socket as proof of full compatibility. For example, CPU support can depend on chipset and BIOS information as well as socket type.
-
-### 🤖 Optional AI and specification research — `ai_engine`
-
-AI is an enhancement, not a hard dependency.
-
-- **Build recommendations:** optional OpenAI or Gemini-backed recommendations are translated into product selections from the active catalogue and validated before use.
-- **Cart conflict advice:** explains detected compatibility issues and can suggest verified replacement pairs.
-- **Product specification research:** staff can request research while creating or editing a product. The research workflow can use supported search providers and publicly accessible manufacturer references.
-- **Reviewable research drafts:** proposed specification values are constrained to the application's spec schema and carry verification statuses, such as `Sourced`, `Needs verification`, `Conflicting sources`, `Not found`, and `Manually entered`.
-- **Manual control:** researched values do not silently overwrite staff-entered data; staff remain responsible for reviewing and accepting changes.
-- **Fallback behaviour:** when AI is disabled, credentials are missing, a provider fails, or output does not pass validation, deterministic recommendations and manual entry remain available.
-
-### 🧰 Owner and Inventory Management Portal — `management`
-
-The management portal is a staff workspace separate from the customer storefront.
-
-| Role | Access |
-| :--- | :--- |
-| **Owner** | Full portal control, staff provisioning and revocation, and read-only audit-log access. Owners are Django superusers. |
-| **Inventory Manager** | Product, category, media, specification, inventory, CSV, and reporting workflows. Cannot access owner-only staff administration, audit pages, or Django Admin. |
-
-Portal capabilities include:
-
-- Create, edit, activate, deactivate, and safely remove hardware categories.
-- Create and edit products with unique SKUs, brand/category assignments, publication status, image galleries, and category-specific specifications.
-- Keep products in `draft`, `published`, or `archived` states without erasing historical order records.
-- Validate uploaded JPEG, PNG, and WEBP images using Pillow and an upload-size limit.
-- Adjust stock with `add`, `subtract`, and `set` operations, guarded against invalid quantities and stale updates.
-- Track stock movements, price changes, and append-only audit events.
-- Import catalogues through a preview-and-confirm CSV workflow; export catalogue and supported specification data.
-- Review inventory valuation using recorded cost-price information.
-- Manage staff access through owner-controlled workflows.
-
-### 🎨 Adaptive interface
-
-- Dark, Light, and System theme options.
-- Dark-first visual system with copper-orange and technical-blue accents.
-- Tailwind CSS v4 compiled into a local stylesheet.
-- Vanilla JavaScript for theme controls, menus, drawers, dialogs, cart updates, and management interactions.
-- Lucide icons bundled locally instead of relying on a runtime icon CDN.
-- Responsive storefront, builder, and staff portal layouts.
+The platform is designed to keep business-critical decisions grounded in actual catalogue data rather than relying entirely on AI-generated answers.
 
 ---
 
-## ⚙️ How compatibility works
+# 🎯 The Problem
 
-At a high level, a build or cart is passed to the shared compatibility service. The service reads component categories and their structured specifications, applies explicit hardware rules, and returns a structured result that the relevant interface can explain.
+Choosing computer hardware can be difficult, particularly for users who are unfamiliar with component specifications.
 
-```mermaid
-flowchart TD
-    A[PC Builder or Shopping Cart] --> B[Collect selected PC components]
-    B --> C[CompatibilityEngine]
-    C --> D[Read product and platform specifications]
-    D --> E[Apply compatibility rule groups]
-    E --> F{Enough verified data?}
-    F -->|Yes, no conflict| G[Compatible]
-    F -->|Condition or trade-off| H[Warning]
-    F -->|Rule conflict| I[Incompatible]
-    F -->|Insufficient data| J[Unknown]
-    G --> K[Explain result in the UI]
-    H --> K
-    I --> K
-    J --> K
+A typical PC configuration involves several interconnected decisions:
+
+- Which processor should be selected?
+- Which motherboard supports that processor?
+- Is the selected RAM compatible with the platform?
+- Will the graphics card physically fit inside the case?
+- Is the power supply sufficient?
+- Are there storage slot or connector limitations?
+- Are there better alternatives within the available budget?
+
+Hardware information is often distributed across different product pages and manufacturer documentation.
+
+CoreCraftr aims to simplify this process by bringing hardware discovery, specification comparison, compatibility checking and PC configuration into one platform.
+
+It also provides the operational tools needed to maintain the catalogue and inventory behind the storefront.
+
+---
+
+# 🧠 Core Design Principles
+
+### 1. Compatibility should be explainable
+
+Hardware compatibility is evaluated using explicit rules and structured specifications.
+
+An AI model should not independently decide whether a CPU, motherboard, GPU or power supply combination is technically compatible.
+
+### 2. Missing information should remain visible
+
+When the catalogue does not contain sufficient information to establish compatibility, the engine returns an `unknown` state.
+
+Missing specifications are not automatically treated as compatible.
+
+### 3. Beginner and Expert modes should share one build
+
+Users can switch between guided and manual configuration without losing their selected components.
+
+Both modes operate on the same active PC build.
+
+### 4. AI suggestions must be validated
+
+AI-generated recommendations must correspond to real catalogue products and pass the application's validation rules before being applied.
+
+### 5. Business operations need data integrity
+
+Prices, inventory quantities, order totals and stock deductions are controlled by the backend rather than trusted to the browser.
+
+---
+
+# ✨ Features
+
+## 1. 🛍️ Hardware Storefront
+
+The storefront provides a structured catalogue for discovering and purchasing computer hardware.
+
+### Product Catalogue
+
+- Browse computer hardware across multiple categories.
+- Search products by name and relevant attributes.
+- Filter products by category and brand.
+- Apply price and stock filters.
+- Inspect detailed product specifications.
+- View product images and galleries.
+- Display product availability and pricing.
+- Organize products through structured categories.
+
+### Supported Hardware Categories
+
+The starter catalogue includes:
+
+| Category | Description |
+|---|---|
+| Processors | Desktop CPUs |
+| Motherboards | Motherboards and chipsets |
+| Graphics Cards | Dedicated GPUs |
+| Memory | RAM modules |
+| Storage | SSDs and storage devices |
+| Power Supplies | PSU units |
+| PC Cases | Computer chassis |
+| CPU Coolers | Air and liquid cooling |
+| Case Fans | Cooling fans |
+| Monitors | Displays |
+| Keyboards | Input devices |
+| Mice | Pointing devices |
+| Accessories | Additional hardware accessories |
+
+### Product Comparison
+
+Compare up to four products belonging to the same category.
+
+The comparison interface provides:
+
+- Side-by-side specifications.
+- Highlighted specification differences.
+- Product pricing.
+- Brand and model information.
+- Hardware-specific attributes.
+
+This helps users evaluate products without manually switching between multiple product pages.
+
+---
+
+## 2. 🧩 Intelligent PC Builder
+
+The PC Builder is one of the central features of CoreCraftr.
+
+It allows users to configure a complete PC using two different approaches.
+
+### Beginner Mode
+
+Designed for users who are unfamiliar with individual hardware specifications.
+
+Users can provide information such as:
+
+- Target budget.
+- Intended workload.
+- Performance priorities.
+- Upgrade preferences.
+- Preferred brands.
+- Optional peripherals.
+
+The system uses these preferences to generate a suggested hardware configuration from the available catalogue.
+
+Recommendations include explanations and trade-offs so users can understand why particular components were selected.
+
+### Expert Mode
+
+Designed for users who already understand PC hardware.
+
+It provides:
+
+- Direct component selection.
+- Individual component-slot management.
+- Technical filters.
+- Compatible-only filtering.
+- Component status indicators.
+- Alternative product suggestions.
+- Detailed compatibility feedback.
+
+### Supported Component Slots
+
+The builder supports the following hardware slots:
+
+- CPU
+- Motherboard
+- RAM
+- GPU
+- Storage
+- Power Supply
+- PC Case
+- CPU Cooler
+- Case Fans
+- Monitor
+- Keyboard
+- Mouse
+
+### Build Management
+
+- Add components.
+- Replace selected components.
+- Remove individual components.
+- Review the complete build.
+- View estimated system power requirements.
+- Review compatibility results.
+- Explore alternative products.
+- Save builds for authenticated users.
+- Load previously saved builds.
+- Delete saved builds.
+- Add a complete configuration to the shopping cart.
+
+### Unified Builder Architecture
+
+Beginner and Expert modes operate on the same active `PCBuild` record.
+
+Switching modes changes the interaction experience without discarding the existing configuration.
+
+---
+
+## 3. 🔬 Deterministic Hardware Compatibility Engine
+
+CoreCraftr includes a dedicated compatibility engine shared by the PC Builder and shopping cart.
+
+The engine evaluates hardware relationships using structured product specifications and explicit compatibility rules.
+
+### Compatibility Results
+
+| Status | Meaning |
+|---|---|
+| 🟢 Compatible | Available specifications support the combination. |
+| 🟡 Warning | A limitation, condition or trade-off requires attention. |
+| 🔴 Incompatible | A defined compatibility rule identifies a conflict. |
+| ⚪ Unknown | Insufficient verified information is available. |
+
+### Compatibility Checks
+
+**CPU and Motherboard**
+
+- CPU socket matching.
+- Chipset and CPU family support.
+- Motherboard-specific CPU support.
+- BIOS compatibility notes.
+
+**Motherboard and RAM**
+
+- DDR generation.
+- DIMM slot availability.
+- Maximum supported memory capacity.
+- Memory module count.
+
+**CPU and RAM**
+
+- Supported DDR types.
+- Maximum memory capacity.
+- JEDEC speed information.
+- XMP/EXPO speed advisories.
+
+**GPU and PC Case**
+
+- Graphics card length.
+- Maximum supported GPU clearance.
+
+**CPU Cooler**
+
+- CPU socket support.
+- Cooler height.
+- Radiator clearance.
+- Stock cooler availability.
+- Thermal capacity information.
+
+**Motherboard and Case**
+
+- Motherboard form-factor compatibility.
+
+**Storage**
+
+- M.2 NVMe slot availability.
+- M.2 SATA support.
+- SATA port limitations.
+- Drive-bay constraints.
+- Slot-sharing notes.
+
+**Power Supply**
+
+- Estimated system peak power.
+- Recommended wattage headroom.
+- PSU dimensions.
+- PCIe power connector requirements.
+- Native versus adapter-based power connections.
+
+**Additional Advisories**
+
+- CPU without integrated graphics and no dedicated GPU selected.
+- Single-stick RAM configurations.
+- Incomplete specification data.
+
+The engine does not assume that matching CPU and motherboard sockets automatically guarantees full compatibility.
+
+---
+
+## 4. 🤖 AI-Powered Recommendations and Specification Research
+
+CoreCraftr includes an optional AI integration layer.
+
+AI is used to assist users and staff, but it does not replace deterministic hardware validation.
+
+### AI Build Recommendations
+
+The recommendation system can use configured OpenAI or Gemini providers.
+
+Its workflow includes:
+
+1. Receive the user's configuration preferences.
+2. Generate a proposed component selection.
+3. Resolve proposed product IDs against the actual catalogue.
+4. Verify that products are active and available.
+5. Validate component categories.
+6. Preserve locked user selections.
+7. Run the deterministic compatibility engine.
+8. Apply only validated recommendations.
+
+If AI is unavailable or its output fails validation, deterministic recommendation logic provides a fallback.
+
+### Cart Compatibility Assistance
+
+AI can help explain detected hardware conflicts and suggest alternative catalogue products.
+
+Suggested replacements are validated before being presented as acceptable alternatives.
+
+### Product Specification Research
+
+The management portal includes an AI-assisted product specification research workflow.
+
+Capabilities include:
+
+- Research product specifications.
+- Search manufacturer references.
+- Classify manufacturer and third-party sources.
+- Map researched information to the application's specification schema.
+- Identify conflicting values.
+- Flag missing or unverified specifications.
+- Generate reviewable research drafts.
+- Require staff confirmation before saving researched specifications.
+
+### Research Statuses
+
+- Sourced
+- Needs verification
+- Conflicting sources
+- Not found
+- Manually entered
+
+### Supported AI Providers
+
+| Service | Purpose |
+|---|---|
+| OpenAI | AI recommendations and research |
+| Gemini | AI recommendations and research |
+| Tavily | Optional web search |
+| Serper | Optional web search |
+| Google Custom Search | Optional web search |
+
+AI integration is optional. The core storefront, compatibility engine and manual workflows remain available without external AI credentials.
+
+---
+
+## 5. 🧰 Owner and Inventory Management Portal
+
+CoreCraftr includes a separate staff management portal for controlling catalogue and inventory operations.
+
+### Role-Based Access Control
+
+| Role | Permissions |
+|---|---|
+| Owner | Full portal control, staff management, audit access and administration |
+| Inventory Manager | Product, category, inventory, pricing, CSV and reporting operations |
+| Customer | Storefront and customer account functionality; no management portal access |
+
+### Product Management
+
+- Create products.
+- Edit product details.
+- Assign brands and categories.
+- Manage SKUs.
+- Configure product specifications.
+- Upload product images.
+- Manage product galleries.
+- Publish and archive products.
+- Maintain draft products.
+
+### Product Lifecycle
+
+Products support three lifecycle states:
+
+| Status | Behaviour |
+|---|---|
+| Draft | Hidden from normal customer-facing product selection |
+| Published | Available for eligible storefront operations |
+| Archived | Retained for historical records but excluded from normal selection |
+
+Historical order records are preserved when products are archived.
+
+### Inventory Management
+
+- Add stock.
+- Subtract stock.
+- Set stock quantities.
+- Configure low-stock thresholds.
+- Track inventory changes.
+- Review stock movement history.
+- Maintain inventory valuation information.
+
+### Inventory Integrity
+
+The inventory service uses database transactions and row locking to protect stock operations.
+
+It also supports optimistic version checks to detect stale updates.
+
+### CSV Import and Export
+
+The management portal supports a two-stage CSV import process:
+
+1. Upload a CSV file.
+2. Validate and preview proposed changes.
+3. Review the import batch.
+4. Confirm the import.
+
+The importer supports:
+
+- A 5 MB upload limit.
+- A maximum of 2,000 rows.
+- Product details.
+- Brand and category assignments.
+- Pricing and stock fields.
+- Category-specific specification fields.
+
+### Audit Logging
+
+Important management operations are recorded through an append-only audit log.
+
+Additional records include:
+
+- Stock movements.
+- Price changes.
+- CSV import batches.
+- Product lifecycle changes.
+
+---
+
+## 6. 🛒 Shopping Cart and Checkout
+
+CoreCraftr supports both guest and authenticated customer carts.
+
+### Cart Features
+
+- Add products.
+- Update quantities.
+- Remove products.
+- Maintain guest carts.
+- Merge guest carts after login.
+- Review cart totals.
+- Check hardware compatibility.
+- View replacement suggestions.
+
+### Checkout
+
+Checkout is handled by the backend.
+
+The application:
+
+- Recalculates product prices server-side.
+- Recalculates shipping charges.
+- Checks inventory availability.
+- Performs compatibility checks again.
+- Locks inventory records during order creation.
+- Deducts stock transactionally.
+- Stores product name and price snapshots.
+- Records compatibility acknowledgement where applicable.
+
+### Demo Payment Options
+
+The current checkout provides simulated payment choices.
+
+These include:
+
+- Cash on Delivery (Demo).
+- UPI/QR (Demo).
+- Card (Demo).
+- NetBanking (Demo).
+
+**These are demonstration workflows, not live payment integrations.**
+
+---
+
+## 7. 👤 Customer Accounts
+
+Customer account functionality includes:
+
+- Registration.
+- Login and logout.
+- Password reset.
+- Profile management.
+- Delivery information.
+- Order history.
+- Order details.
+- Persistent wishlist.
+- Saved PC builds.
+
+The application also handles guest session information so guest carts and PC builds can be associated with the customer after login.
+
+---
+
+# 🛠️ Technology Stack
+
+## Backend
+
+| Technology | Purpose |
+|---|---|
+| Python 3.11+ | Backend programming language |
+| Django 5.2 | Main web framework |
+| Django REST Framework | REST API endpoints |
+| django-filter | API and catalogue filtering |
+| Django ORM | Database abstraction |
+| python-dotenv | Environment configuration |
+| WhiteNoise | Static file serving |
+| Pillow | Product image validation |
+| psycopg | PostgreSQL database adapter |
+
+## Frontend
+
+| Technology | Purpose |
+|---|---|
+| React 19 | Component-based user interface |
+| TypeScript | Type-safe frontend development |
+| Vite 8 | Development server and production build |
+| Tailwind CSS 4 | Utility-first styling |
+| React Router 7 | Frontend routing |
+| Motion | UI animation |
+| Lucide React | Interface icons |
+| Vanilla JavaScript | Django template interactions |
+
+## Database
+
+- PostgreSQL
+- SQLite
+
+## Testing
+
+- Pytest
+- pytest-django
+- Django Test Framework
+- Oxlint
+
+---
+
+# 🏛️ System Architecture
+
+CoreCraftr follows a modular Django backend architecture with a React frontend.
+
+The backend is organized into separate domain applications.
+
+```text
+                         USER
+                           |
+                           v
+                    REACT FRONTEND
+                    React 19 + TS
+                           |
+                           v
+                      HTTP / JSON
+                           |
+                           v
+                    DJANGO BACKEND
+                           |
+             +-------------+-------------+
+             |             |             |
+             v             v             v
+           STORE       PC BUILDER    MANAGEMENT
+             |             |             |
+             v             v             v
+        Store Services  Builder      Management
+                        Services      Services
+             |             |             |
+             +-------------+-------------+
+                           |
+                           v
+                       DJANGO ORM
+                           |
+                    +------+------+
+                    |             |
+                    v             v
+                PostgreSQL     SQLite
 ```
 
-AI may help choose or explain catalogue products, but it does not replace the rule engine. AI-generated product IDs and category assignments are checked against the database, and proposed combinations are passed through deterministic validation.
+### Backend Applications
 
-For a deeper explanation of the data model and rule groups, see [`ARCHITECTURE.md`](ARCHITECTURE.md).
+| Application | Responsibility |
+|---|---|
+| `store` | Catalogue, products, customer accounts, cart, checkout and orders |
+| `pc_builder` | PC configuration, component selection, compatibility and saved builds |
+| `management` | Owner portal, inventory operations, permissions, CSV and audit logging |
+| `ai_engine` | AI recommendations, research and provider integration |
+
+### Frontend Architecture
+
+The React frontend contains:
+
+- Reusable UI components.
+- Application context.
+- Theme context.
+- Page-level components.
+- API communication utilities.
+- Shared TypeScript types.
+- Responsive layouts.
+
+The backend also retains Django templates for server-rendered management and application workflows.
 
 ---
 
-## 🏗️ Application architecture
-
-CoreCraftr is a **modular Django monolith**. Its domain apps are separated by responsibility, while sharing one database, authentication system, and deployment unit. Business logic is organized in service modules so HTML views and JSON API endpoints can reuse the same rules.
-
-```mermaid
-flowchart TB
-    U[Browser] --> R[Django URL Router]
-    R --> S[Storefront: store]
-    R --> P[PC Builder: pc_builder]
-    R --> M[Management Portal: management]
-    S --> SV[Store services]
-    P --> PV[Builder services]
-    M --> MV[Management services]
-    SV --> C[Shared Compatibility Engine]
-    PV --> C
-    SV --> ORM[Django ORM and Models]
-    PV --> ORM
-    MV --> ORM
-    AI[Optional AI Engine] -. suggestions and research .-> SV
-    AI -. recommendations .-> PV
-    AI --> V[Catalogue and compatibility validation]
-    V --> C
-    ORM --> DB[(PostgreSQL or SQLite)]
-```
-
-### Repository layout
+# 📂 Project Structure
 
 ```text
 CoreCraftr/
-├── corecraftr/                   # Django settings, root URLs, WSGI and ASGI
-├── store/                        # Catalogue, accounts, cart, checkout, orders, wishlist
-│   ├── management/commands/      # Category and hardware catalogue seed commands
-│   ├── services/                 # Catalogue, cart, comparison, compatibility bridge, orders
-│   ├── templates/store/          # Storefront pages and partials
-│   └── models.py                 # Products, specs, inventory, carts and orders
-├── pc_builder/                   # Beginner/Expert PC Builder and JSON API
-│   ├── services/                 # Compatibility rules, alternatives, build workflows
-│   ├── templates/pc_builder/     # Builder workspace, picker and saved builds
-│   └── models.py                 # Builds, components and CPU support matrices
-├── ai_engine/                    # Optional AI orchestration and spec research
-│   └── services/                 # Recommendations, web search, validation and fallback
-├── management/                   # Owner and Inventory Manager portal
-│   ├── management/commands/      # Demo portal data seeder
-│   ├── services/                 # Products, inventory, CSV, images, users, audit
-│   └── templates/management/     # Portal dashboard and management screens
-├── templates/                    # Shared layouts, components and error pages
-├── frontend_src/                 # Tailwind CSS source and design tokens
-├── static/                       # Compiled CSS, JavaScript, icons and image assets
-├── .env.example                  # Environment variable template
-├── ARCHITECTURE.md               # Detailed backend and data architecture
-├── FRONTEND_DESIGN.md            # Theme, component and frontend build notes
+│
+├── corecraftr/
+│   ├── settings.py
+│   ├── urls.py
+│   ├── api_urls.py
+│   ├── asgi.py
+│   └── wsgi.py
+│
+├── store/
+│   ├── migrations/
+│   ├── management/
+│   │   └── commands/
+│   │       ├── init_categories.py
+│   │       └── seed_hardware_catalog.py
+│   │
+│   ├── services/
+│   │   ├── cart_service.py
+│   │   ├── cart_compatibility.py
+│   │   ├── catalog_service.py
+│   │   ├── comparison_service.py
+│   │   └── order_service.py
+│   │
+│   ├── models.py
+│   ├── views.py
+│   ├── api_views.py
+│   ├── forms.py
+│   └── urls.py
+│
+├── pc_builder/
+│   ├── migrations/
+│   ├── services/
+│   │   ├── alternatives.py
+│   │   ├── builder_service.py
+│   │   └── compatibility.py
+│   │
+│   ├── models.py
+│   ├── views.py
+│   ├── api_views.py
+│   └── urls.py
+│
+├── ai_engine/
+│   ├── services/
+│   │   ├── recommender.py
+│   │   └── spec_researcher.py
+│   ├── models.py
+│   └── tests.py
+│
+├── management/
+│   ├── migrations/
+│   ├── management/
+│   │   └── commands/
+│   │       └── seed_portal_demo.py
+│   │
+│   ├── services/
+│   │   ├── ai_spec_service.py
+│   │   ├── audit_service.py
+│   │   ├── category_service.py
+│   │   ├── csv_service.py
+│   │   ├── image_service.py
+│   │   ├── inventory_service.py
+│   │   ├── product_service.py
+│   │   └── user_service.py
+│   │
+│   ├── models.py
+│   ├── permissions.py
+│   ├── spec_schemas.py
+│   ├── views.py
+│   ├── api_views.py
+│   └── urls.py
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── home/
+│   │   │   ├── layout/
+│   │   │   ├── reactbits/
+│   │   │   └── ui/
+│   │   │
+│   │   ├── context/
+│   │   ├── lib/
+│   │   ├── pages/
+│   │   ├── types/
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   │
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── vite.config.ts
+│   └── vercel.json
+│
+├── templates/
+├── frontend_src/
+├── static/
+├── media/
+│
+├── .env.example
+├── .gitignore
+├── ARCHITECTURE.md
+├── FRONTEND_DESIGN.md
+├── requirements.txt
 ├── manage.py
-├── pytest.ini
-└── requirements.txt
+└── README.md
 ```
 
-### Design references
-
-- [`ARCHITECTURE.md`](ARCHITECTURE.md) — domain boundaries, model relationships, compatibility checks, AI validation, and portal access rules.
-- [`FRONTEND_DESIGN.md`](FRONTEND_DESIGN.md) — theme tokens, Tailwind build process, JavaScript primitives, and interface structure.
-
 ---
 
-## 🧱 Technology stack
+# ⚙️ Installation and Setup
 
-| Layer | Technology | Purpose |
-| :--- | :--- | :--- |
-| Language | Python 3.11+ target | Application logic |
-| Web framework | Django 5.2 | Routing, ORM, authentication, forms, templates, admin |
-| API | Django REST Framework | Session-authenticated PC Builder JSON endpoints |
-| Filtering | django-filter | Catalogue filtering support |
-| Database | PostgreSQL / SQLite | Persistent application data |
-| Frontend | Django Templates, Tailwind CSS v4 | Server-rendered, responsive interface |
-| Browser behaviour | Vanilla JavaScript | Theme, cart, menu, and portal interactions |
-| Icons | Lucide (bundled locally) | Interface iconography |
-| Image validation | Pillow | Product image validation and processing |
-| Static files | WhiteNoise | Static asset serving support |
-| Environment | python-dotenv | Local `.env` configuration |
-| Testing | pytest, pytest-django | Automated application tests |
+CoreCraftr requires two development environments:
 
-Dependencies are listed in [`requirements.txt`](requirements.txt). The repository targets Django `5.2.x` and supports Python `3.11+` as documented by the project.
+1. Python environment for the Django backend.
+2. Node.js environment for the React frontend.
 
----
+Both applications communicate through HTTP API requests.
 
-## 💻 Getting started
+## Prerequisites
 
-### Prerequisites
+| Requirement | Recommended version |
+|---|---|
+| Python | 3.11 or newer |
+| Node.js | Version compatible with Vite 8 |
+| npm | Included with Node.js |
+| Git | Latest stable version |
+| PostgreSQL | Optional for local SQLite setup |
 
-- Python 3.11 or newer.
-- Git.
-- PostgreSQL for a PostgreSQL-backed setup, or no separate database server for the local SQLite fallback.
-- A terminal (PowerShell instructions are shown below; equivalent commands for macOS/Linux follow).
+Verify your installations:
 
-### 1. Get the source code
+```powershell
+python --version
+node --version
+npm --version
+git --version
+```
 
-```bash
+## 1. Clone the Repository
+
+```powershell
 git clone https://github.com/rhutik123/CoreCraftr.git
+
 cd CoreCraftr
 ```
 
-### 2. Create and activate a virtual environment
-
-**Windows PowerShell**
+## 2. Create the Python Virtual Environment
 
 ```powershell
 python -m venv .venv
+```
+
+Activate it:
+
+```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-**macOS / Linux**
+If PowerShell blocks script execution:
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-### 3. Install Python dependencies
+Then activate the virtual environment again.
 
-```bash
+## 3. Install Backend Dependencies
+
+Upgrade pip:
+
+```powershell
 python -m pip install --upgrade pip
+```
+
+Install project dependencies:
+
+```powershell
 pip install -r requirements.txt
 ```
 
-### 4. Create your local environment file
+The backend dependencies include:
 
-**Windows PowerShell**
+- Django
+- Django REST Framework
+- django-filter
+- psycopg
+- Pillow
+- python-dotenv
+- WhiteNoise
+- pytailwindcss
+- pytest
+- pytest-django
+
+## 4. Configure Environment Variables
+
+Copy the example environment file:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-**macOS / Linux**
+Open `.env` and configure the database.
 
-```bash
-cp .env.example .env
-```
+### Option A: SQLite for local development
 
-Open `.env` and set the values for your environment. The example file is configured for local development and intentionally contains placeholders, not usable production credentials.
+```env
+DJANGO_SECRET_KEY=replace-with-a-long-random-secret-key
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
 
-### 5. Choose a database
-
-**Option A — SQLite (quick local setup)**
-
-Set the following in `.env`:
-
-```dotenv
 DB_ENGINE=sqlite
+DJANGO_ALLOW_SQLITE_FALLBACK=True
 ```
 
-SQLite is suitable for a quick local start and automated tests. By default, the database file is created as `db.sqlite3` in the project root. You can override its location with `SQLITE_DB_PATH`.
+SQLite does not require a separate database server.
 
-**Option B — PostgreSQL**
+### Option B: PostgreSQL
 
-Create a PostgreSQL database, then configure `.env`:
+Create a PostgreSQL database and configure:
 
-```dotenv
+```env
+DJANGO_SECRET_KEY=replace-with-a-long-random-secret-key
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
+
 DB_ENGINE=postgresql
 DB_NAME=corecraftr_db
 DB_USER=postgres
-DB_PASSWORD=your-real-database-password
+DB_PASSWORD=your-database-password
 DB_HOST=127.0.0.1
+DB_PORT=5432
+
+DJANGO_ALLOW_SQLITE_FALLBACK=False
+```
+
+Use your actual PostgreSQL credentials.
+
+**Important:** Do not commit `.env` or expose database passwords.
+
+## 5. Apply Database Migrations
+
+From the project root:
+
+```powershell
+python manage.py migrate
+```
+
+This creates the database tables required by:
+
+- Storefront.
+- Product catalogue.
+- Customer accounts.
+- Shopping carts.
+- Orders.
+- PC Builder.
+- Inventory management.
+- AI research records.
+
+## 6. Initialize the Hardware Catalogue
+
+CoreCraftr includes management commands for initializing its hardware catalogue.
+
+### Initialize categories
+
+```powershell
+python manage.py init_categories
+```
+
+Creates missing starter hardware categories.
+
+### Seed hardware catalogue
+
+```powershell
+python manage.py seed_hardware_catalog
+```
+
+This command initializes sample hardware catalogue records and CPU/chipset support information.
+
+It is designed to be idempotent for the supported seed records.
+
+**Do not blindly run seed commands against a production database. Verify the existing data first.**
+
+## 7. Create an Administrator Account
+
+```powershell
+python manage.py createsuperuser
+```
+
+Follow the prompts to create your Django administrator.
+
+The Owner role has full management portal permissions.
+
+## 8. Install React Frontend Dependencies
+
+Open a second terminal or remain in the project root.
+
+Navigate to the frontend directory:
+
+```powershell
+cd frontend
+```
+
+Install dependencies:
+
+```powershell
+npm ci
+```
+
+This installs the versions recorded in `package-lock.json`.
+
+The frontend uses:
+
+- React.
+- React DOM.
+- React Router.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- Motion.
+- Lucide React.
+
+## 9. Run the Frontend Development Server
+
+Inside the `frontend` directory:
+
+```powershell
+npm run dev
+```
+
+Vite starts the React application.
+
+Default local address:
+
+**http://localhost:5173**
+
+The Vite development server proxies `/api`, `/media` and `/static` requests to the Django backend at:
+
+`http://127.0.0.1:8000`
+
+Therefore, the backend must also be running.
+
+---
+
+# ▶️ Running the Application
+
+You need two terminals.
+
+### Terminal 1 — Django Backend
+
+From the project root:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+
+python manage.py runserver
+```
+
+Backend address:
+
+`http://127.0.0.1:8000`
+
+### Terminal 2 — React Frontend
+
+Navigate to the frontend:
+
+```powershell
+cd frontend
+
+npm run dev
+```
+
+Frontend address:
+
+`http://localhost:5173`
+
+### Application Flow
+
+```text
+Browser
+   |
+   v
+React Frontend
+localhost:5173
+   |
+   | HTTP API requests
+   v
+Django Backend
+localhost:8000
+   |
+   v
+Database
+PostgreSQL / SQLite
+```
+
+---
+
+# 🔧 Backend Configuration
+
+The backend reads configuration from `.env`.
+
+| Variable | Purpose | Default / Example |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | Django secret key | Must be configured for production |
+| `DJANGO_DEBUG` | Debug mode | `True` in example |
+| `DJANGO_ALLOWED_HOSTS` | Allowed hostnames | `127.0.0.1,localhost` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Trusted CSRF origins | Local origins |
+| `DB_ENGINE` | Database engine | `postgresql` |
+| `DB_NAME` | Database name | `corecraftr_db` |
+| `DB_USER` | Database username | `postgres` |
+| `DB_PASSWORD` | Database password | User-provided |
+| `DB_HOST` | Database hostname | `127.0.0.1` |
+| `DB_PORT` | Database port | `5432` |
+| `DJANGO_ALLOW_SQLITE_FALLBACK` | Allows SQLite fallback | `True` |
+| `SQLITE_DB_PATH` | Optional SQLite file path | Project `db.sqlite3` |
+
+## Email Configuration
+
+The example configuration uses Django's console email backend.
+
+This prints outgoing email content in the terminal and is useful for development.
+
+For SMTP delivery:
+
+```env
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=your-email@example.com
+EMAIL_HOST_PASSWORD=your-app-password
+DEFAULT_FROM_EMAIL=noreply@example.com
+```
+
+Use an appropriate SMTP provider and keep credentials private.
+
+## Optional AI Configuration
+
+AI is optional.
+
+Example:
+
+```env
+AI_PROVIDER=none
+AI_API_KEY=
+AI_MODEL=gpt-4o-mini
+AI_TIMEOUT_SECONDS=15
+```
+
+Supported AI providers:
+
+- `none`
+- `openai`
+- `gemini`
+
+## Optional Web Search Configuration
+
+```env
+AI_SEARCH_PROVIDER=none
+AI_SEARCH_API_KEY=
+AI_SEARCH_ENGINE_ID=
+AI_RESEARCH_RATE_LIMIT_PER_HOUR=20
+```
+
+Supported search providers:
+
+- `none`
+- `tavily`
+- `serper`
+- `google_cse`
+
+## Product Image Upload Limit
+
+```env
+PRODUCT_IMAGE_MAX_BYTES=5242880
+```
+
+Default limit: 5 MB per product image.
+
+---
+
+# 🌐 API Endpoints
+
+The Django backend exposes API routes under `/api/`.
+
+## Authentication and Accounts
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/auth/csrf/` | Obtain CSRF token |
+| GET | `/api/auth/me/` | Current authenticated user |
+| POST | `/api/auth/login/` | Login |
+| POST | `/api/auth/register/` | Register |
+| POST | `/api/auth/logout/` | Logout |
+| GET | `/api/account/profile/` | Customer profile |
+| GET | `/api/account/orders/` | Order history |
+
+## Storefront
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/store/home/` | Homepage data |
+| GET | `/api/store/products/` | Product catalogue |
+| GET | `/api/store/products/<id>/` | Product details |
+| GET | `/api/store/categories/` | Product categories |
+
+## Cart and Checkout
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/cart/` | Retrieve cart |
+| POST | `/api/cart/update/` | Update cart |
+| POST | `/api/cart/swap/` | Replace cart product |
+| POST | `/api/checkout/` | Checkout |
+
+## Wishlist and Comparison
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/wishlist/` | Retrieve wishlist |
+| POST | `/api/wishlist/toggle/<id>/` | Toggle wishlist item |
+| GET | `/api/compare/` | Retrieve comparison |
+| POST | `/api/compare/toggle/<id>/` | Toggle comparison product |
+| POST | `/api/compare/clear/` | Clear comparison |
+
+## PC Builder
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/builder/workspace/` | Current build workspace |
+| POST | `/api/builder/switch-mode/` | Switch builder mode |
+| POST | `/api/builder/set-component/` | Select component |
+| POST | `/api/builder/remove-component/` | Remove component |
+| POST | `/api/builder/clear/` | Clear build |
+| POST | `/api/builder/recommend/` | Generate and apply recommendation |
+| GET | `/api/builder/slot-products/<slot>/` | Products for component slot |
+| GET | `/api/builder/alternatives/<slot>/` | Alternative products |
+| POST | `/api/builder/save/` | Save build |
+| GET | `/api/builder/saved/` | Saved builds |
+| POST | `/api/builder/load/<uuid>/` | Load saved build |
+| POST | `/api/builder/delete/<uuid>/` | Delete saved build |
+| POST | `/api/builder/add-to-cart/` | Add complete build to cart |
+
+## Management Portal
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/management/dashboard/` | Management dashboard |
+| GET | `/api/management/products/` | Product management |
+| POST | `/api/management/products/<id>/status/` | Change product status |
+| GET | `/api/management/categories/` | Category management |
+| POST | `/api/management/categories/<id>/toggle/` | Toggle category |
+| GET | `/api/management/inventory/` | Inventory overview |
+| POST | `/api/management/inventory/<id>/adjust/` | Adjust stock |
+| GET | `/api/management/inventory/history/` | Stock history |
+| GET | `/api/management/users/` | Staff management |
+| GET | `/api/management/audit/` | Audit records |
+
+These endpoints use Django REST Framework and session-based authentication.
+
+---
+
+# 🗄️ Database Design
+
+CoreCraftr uses Django ORM and supports PostgreSQL and SQLite.
+
+### Core Relationships
+
+```text
+User
+ |
+ +---- Customer
+         |
+         +---- Cart
+         |      |
+         |      +---- CartItem
+         |
+         +---- Order
+         |      |
+         |      +---- OrderItem
+         |      |
+         |      +---- ShippingAddress
+         |
+         +---- PCBuild
+                |
+                +---- BuildComponent
+
+Category
+   |
+   +---- Product ---- Brand
+          |
+          +---- Inventory
+          |
+          +---- HardwareSpecProfile
+          |
+          +---- ProductSpecification
+```
+
+### Important Database Entities
+
+| Model | Responsibility |
+|---|---|
+| User | Authentication |
+| Customer | Customer profile |
+| Product | Hardware catalogue |
+| Category | Product classification |
+| Brand | Manufacturer/brand |
+| Inventory | Stock and availability |
+| HardwareSpecProfile | Structured hardware specifications |
+| ProductSpecification | Additional specifications |
+| Cart | Shopping cart |
+| CartItem | Cart products |
+| Order | Customer orders |
+| OrderItem | Order line-item snapshots |
+| PCBuild | PC configuration |
+| BuildComponent | Selected hardware components |
+| ChipsetCPUSupport | CPU/chipset support matrix |
+| MotherboardCPUSupport | Motherboard-specific CPU support |
+
+### Database Migration Strategy
+
+The repository includes historical migrations to preserve existing data and move legacy product records into structured categories and specifications.
+
+When modifying models:
+
+```powershell
+python manage.py makemigrations
+python manage.py migrate
+```
+
+Always review generated migrations before applying them to production.
+
+---
+
+# 🔐 Security and Data Integrity
+
+CoreCraftr includes application-level safeguards for authentication, inventory and checkout.
+
+### Authentication
+
+- Django authentication.
+- Session-based authentication.
+- CSRF protection.
+- Guest cart session handling.
+- Secure cookie configuration in production.
+
+### Management Access
+
+- Owner and Inventory Manager roles.
+- Server-side permission checks.
+- Restricted staff administration.
+- Restricted audit access.
+- Customer exclusion from management routes.
+
+### Inventory Integrity
+
+- Database transactions.
+- Row-level locking using `select_for_update()`.
+- Inventory quantity validation.
+- Stock movement records.
+- Optimistic version checks.
+- Protection against invalid stock deductions.
+
+### Checkout Integrity
+
+- Server-side price calculations.
+- Server-side shipping calculations.
+- Fresh stock checks.
+- Fresh compatibility checks.
+- Transactional stock deductions.
+- Order price and product snapshots.
+
+### AI Safety
+
+- Catalogue-backed product validation.
+- Category validation.
+- Compatibility validation.
+- Manual confirmation of researched specifications.
+- Fallback when AI is unavailable or produces invalid output.
+
+### Secret Management
+
+Never commit:
+
+- `.env`
+- Database credentials.
+- AI API keys.
+- SMTP passwords.
+- Production secret keys.
+- Private database files.
+
+---
+
+# 🧪 Testing
+
+CoreCraftr includes automated tests across its main application modules.
+
+## Run the test suite
+
+From the project root:
+
+```powershell
+pytest -v
+```
+
+## Run Django system checks
+
+```powershell
+python manage.py check
+```
+
+## Check for missing model migrations
+
+```powershell
+python manage.py makemigrations --check --dry-run
+```
+
+## Run frontend linting
+
+From the frontend directory:
+
+```powershell
+npm run lint
+```
+
+## Run frontend production build
+
+```powershell
+npm run build
+```
+
+The build performs:
+
+1. TypeScript project compilation.
+2. Vite production bundling.
+3. Frontend asset generation.
+
+The repository includes tests covering:
+
+- Storefront functionality.
+- Cart and checkout workflows.
+- Hardware compatibility.
+- PC Builder workflows.
+- Inventory operations.
+- CSV imports.
+- Product management.
+- Permissions.
+- AI specification research.
+
+For production confidence, run tests against the database engine intended for deployment, particularly PostgreSQL.
+
+---
+
+# 🚀 Deployment
+
+CoreCraftr's frontend and backend can be deployed independently.
+
+The current project deployment uses:
+
+| Component | Hosting |
+|---|---|
+| React frontend | Vercel |
+| Django backend | Vercel |
+| Production database | Neon PostgreSQL |
+| Source control | GitHub |
+
+### Frontend Deployment
+
+The React frontend is located in:
+
+```text
+frontend/
+```
+
+Build command:
+
+```bash
+npm run build
+```
+
+Output directory:
+
+```text
+dist/
+```
+
+The Vercel rewrite configuration proxies API, media and static requests to the Django backend.
+
+### Backend Deployment
+
+The Django backend is deployed separately.
+
+It requires production environment variables, including:
+
+```env
+DJANGO_DEBUG=False
+DJANGO_SECRET_KEY=<secure-secret>
+DJANGO_ALLOWED_HOSTS=<backend-and-frontend-hosts>
+DJANGO_CSRF_TRUSTED_ORIGINS=<trusted-https-origins>
+
+DB_ENGINE=postgresql
+DB_NAME=<database-name>
+DB_USER=<database-user>
+DB_PASSWORD=<database-password>
+DB_HOST=<database-host>
 DB_PORT=5432
 DJANGO_ALLOW_SQLITE_FALLBACK=False
 ```
 
-The application uses PostgreSQL when a real non-placeholder password is supplied, or when SQLite fallback is explicitly disabled. With the default fallback setting enabled, an empty or placeholder PostgreSQL password causes the app to use SQLite instead. For production, disable fallback so a database configuration mistake does not silently switch database engines.
+The database credentials should be configured directly in the hosting provider's environment settings.
 
-### 6. Apply migrations
+### Production Considerations
 
-```bash
-python manage.py migrate
-```
+- Use PostgreSQL rather than local SQLite.
+- Keep production secrets outside Git.
+- Configure allowed hosts and trusted CSRF origins.
+- Verify the frontend-to-backend API proxy.
+- Verify authentication and CSRF behaviour.
+- Configure persistent media storage for uploaded files.
+- Review serverless execution and database connection limits.
+- Test all checkout and inventory operations after deployment.
 
-### 7. Initialize the catalogue
-
-Choose the data setup that fits your use case.
-
-**Clean catalogue — categories only**
-
-```bash
-python manage.py init_categories
-```
-
-Creates any missing starter categories without creating sample products. Existing categories are left untouched, so owner customizations are preserved.
-
-**Demo catalogue — sample hardware and support data**
-
-```bash
-python manage.py seed_hardware_catalog
-```
-
-Creates the starter catalogue data and CPU/chipset support records used by the builder. This is the easiest way to explore the application with sample hardware.
-
-**Optional — management portal demo data**
-
-```bash
-python manage.py seed_portal_demo
-```
-
-Adds demo products and management scenarios such as stock movements, price changes, sample order history, and demo user records. Use this command only with a development or disposable database. Review the command output and source before using seeded accounts in any shared environment.
-
-### 8. Build frontend assets and collect static files
-
-```bash
-tailwindcss -i frontend_src/tailwind.css -o static/css/app.min.css --minify
-python manage.py collectstatic --noinput
-```
-
-Rebuild the CSS bundle whenever Tailwind classes or frontend design tokens change. `collectstatic` prepares static assets for deployment; it is also useful when checking the WhiteNoise-ready output locally.
-
-### 9. Create an Owner account
-
-```bash
-python manage.py createsuperuser
-```
-
-The Owner account can access the management portal and Django Admin. Use a separate non-superuser staff account for Inventory Manager workflows.
-
-### 10. Start the development server
-
-```bash
-python manage.py runserver
-```
-
-Open the application at:
-
-| Area | Local URL |
-| :--- | :--- |
-| Storefront | `http://127.0.0.1:8000/` |
-| Product catalogue | `http://127.0.0.1:8000/store/` |
-| Product comparison | `http://127.0.0.1:8000/compare/` |
-| PC Builder | `http://127.0.0.1:8000/builder/` |
-| PC Builder API | `http://127.0.0.1:8000/builder/api/build/` |
-| Management portal | `http://127.0.0.1:8000/management/` |
-| Django Admin | `http://127.0.0.1:8000/admin/` |
+**Important:** Vercel's serverless filesystem is not a substitute for persistent user-uploaded media storage. A production deployment should use an appropriate persistent object-storage solution for product images and other uploads.
 
 ---
 
-## 🔧 Configuration
+# ⚠️ Current Limitations
 
-All settings are loaded from environment variables, with `.env` read locally when `python-dotenv` is installed. See [`.env.example`](.env.example) for the complete template.
-
-### Application and database settings
-
-| Variable | Purpose | Local example / default |
-| :--- | :--- | :--- |
-| `DJANGO_SECRET_KEY` | Django signing key; required when debug is disabled | Set a long, random secret |
-| `DJANGO_DEBUG` | Enables development debug mode | `True` in `.env.example` |
-| `DJANGO_ALLOWED_HOSTS` | Comma-separated allowed hostnames | `127.0.0.1,localhost` |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | Trusted origins for CSRF checks | Local HTTP origins |
-| `DJANGO_TIME_ZONE` | Application timezone | `Asia/Kolkata` |
-| `DB_ENGINE` | `postgresql` or `sqlite` | `postgresql` in `.env.example` |
-| `DB_NAME` | PostgreSQL database name | `corecraftr_db` |
-| `DB_USER` | PostgreSQL user | `postgres` |
-| `DB_PASSWORD` | PostgreSQL password | Placeholder in `.env.example` |
-| `DB_HOST` | PostgreSQL host | `127.0.0.1` |
-| `DB_PORT` | PostgreSQL port | `5432` |
-| `DJANGO_ALLOW_SQLITE_FALLBACK` | Allows local SQLite fallback when PostgreSQL credentials are blank or placeholders | `True` |
-| `SQLITE_DB_PATH` | Optional SQLite database file path | Project-root `db.sqlite3` |
-
-### Email settings
-
-The default backend writes email output to the terminal, which is useful for local password-reset testing.
-
-| Variable | Purpose |
-| :--- | :--- |
-| `EMAIL_BACKEND` | Django email backend |
-| `EMAIL_HOST` | SMTP server hostname |
-| `EMAIL_PORT` | SMTP server port |
-| `EMAIL_USE_TLS` | Enable TLS for SMTP |
-| `EMAIL_HOST_USER` | SMTP account username |
-| `EMAIL_HOST_PASSWORD` | SMTP password or provider app password |
-| `DEFAULT_FROM_EMAIL` | Sender address |
-
-### Optional AI and product research settings
-
-| Variable | Purpose | Supported values / default |
-| :--- | :--- | :--- |
-| `AI_PROVIDER` | Recommendation and AI provider | `none`, `openai`, `gemini` — default `none` |
-| `AI_API_KEY` | API key for the selected AI provider | Empty unless configured |
-| `AI_MODEL` | Model identifier passed to the provider | `gpt-4o-mini` |
-| `AI_TIMEOUT_SECONDS` | Provider request timeout | `15` |
-| `AI_SEARCH_PROVIDER` | Search provider for product specification research | `none`, `tavily`, `serper`, `google_cse` |
-| `AI_SEARCH_API_KEY` | Search provider API key | Empty unless configured |
-| `AI_SEARCH_ENGINE_ID` | Search engine ID for Google Custom Search | Required for `google_cse` |
-| `AI_RESEARCH_RATE_LIMIT_PER_HOUR` | Per-user hourly research request limit | `20` |
-| `PRODUCT_IMAGE_MAX_BYTES` | Maximum product image size in bytes | `5242880` (5 MB) |
-
-Keep `AI_PROVIDER=none` to use CoreCraftr without external AI calls. The catalogue, compatibility engine, deterministic recommendations, and manual product management workflows remain usable without an AI key.
+- **Demo payments:** Payment options are simulated; no live payment provider is integrated.
+- **Optional AI:** External AI functionality requires provider credentials.
+- **Specification accuracy:** Compatibility results depend on the completeness and accuracy of catalogue specifications.
+- **Media persistence:** Production deployments require persistent media storage.
+- **External services:** AI recommendations and web research depend on third-party provider availability.
+- **Database operations:** Production database migrations and seed commands require controlled execution.
 
 ---
 
-## 🧪 Using the application
+# 🗺️ Future Improvements
 
-A practical first walkthrough after setup:
+Potential future enhancements include:
 
-1. **Open the storefront** and browse the seeded hardware catalogue.
-2. **Open a product detail page** to inspect its specifications and images. Missing information is not treated as verified compatibility data.
-3. **Compare products** from the same category to review their specification differences.
-4. **Open the PC Builder** and try Beginner Mode to see a guided build suggestion.
-5. **Switch to Expert Mode** and change individual component slots. The selected components remain part of the same build when switching modes.
-6. **Review compatibility feedback** and inspect warnings or unknown results rather than treating every unverified combination as safe.
-7. **Save a build** while logged in, or add the current build to the cart.
-8. **Add another component to the cart** and review the cart compatibility panel.
-9. **Try the management portal** with an Owner or Inventory Manager account to add products, update stock, and preview a CSV import.
+- Real payment gateway integration.
+- Automated order notifications.
+- Order fulfilment and shipment tracking.
+- Advanced sales and inventory analytics.
+- Product specification verification workflows.
+- Background processing for long-running AI research.
+- Automated PostgreSQL integration testing.
+- End-to-end browser testing.
+- Persistent object storage integration.
+- Advanced customer recommendation systems.
 
-### Demo checkout behaviour
-
-Checkout uses simulated payment choices: Cash on Delivery (Demo), UPI/QR (Demo), Card (Demo), and NetBanking (Demo). No live card credentials are collected and no real payment gateway is contacted. Shipping is calculated server-side for physical items: the current service applies a ₹199 standard fee below a ₹5,000 subtotal and free shipping at or above that threshold.
-
----
-
-## 🔌 PC Builder API
-
-The PC Builder exposes Django REST Framework endpoints under `/builder/api/`. The endpoints use Django session authentication.
-
-| Endpoint | Purpose |
-| :--- | :--- |
-| `GET /builder/api/build/` | Retrieve the current build state |
-| `POST /builder/api/compatibility/` | Request a compatibility evaluation |
-| `POST /builder/api/recommend/` | Request a Beginner Mode recommendation |
-| `GET /builder/api/alternatives/<slot>/` | Retrieve alternatives for a component slot |
-
-These endpoints are designed for the application's builder experience. They are not a separately deployed public API service. See [`pc_builder/api_views.py`](pc_builder/api_views.py) and [`pc_builder/urls.py`](pc_builder/urls.py) for request handling and routing.
+These are potential improvements, not claims about currently implemented functionality.
 
 ---
 
-## 📄 CSV catalogue format
+# 👨‍💻 Developer
 
-The management portal provides a two-stage import workflow: upload and validate a CSV, inspect the preview batch, then confirm the changes. The importer enforces a **5 MB file limit** and a **2,000-row limit**.
+<div align="center">
 
-The core required columns are:
+## Rhutik Bhoir
 
-| Column | Description |
-| :--- | :--- |
-| `sku` | Unique stock keeping unit |
-| `name` | Product name |
-| `price` | Selling price |
-| `category_slug` | Required when creating a new product so it can be assigned to a category |
+Full-Stack Developer
 
-Common optional catalogue columns include `brand_name`, `model_number`, `status`, `cost_price`, `stock_quantity`, `low_stock_threshold`, `warranty_months`, `short_description`, and `description`.
+Interested in Python, backend engineering, system design, automation and building practical software products.
 
-Typed specification columns are category-dependent and include fields such as `socket`, `chipset`, `form_factor`, `memory_type`, `tdp_watts`, `wattage`, `vram_gb`, `capacity_gb`, `ram_speed_mhz`, `gpu_length_mm`, `cooler_height_mm`, `max_gpu_length_mm`, `storage_type`, `m2_nvme_slots`, `sata_ports`, and supported platform lists. The portal's category specification schema is the source of truth for the fields accepted by a given component category.
+<br>
 
-For the full mapping and validation rules, see [`management/spec_schemas.py`](management/spec_schemas.py) and [`management/services/csv_service.py`](management/services/csv_service.py).
+[![GitHub](https://img.shields.io/badge/GitHub-rhutik123-181717?style=for-the-badge&logo=github)](https://github.com/rhutik123)
 
----
-
-## ✅ Tests and quality checks
-
-Run the automated test suite:
-
-```bash
-pytest -v
-```
-
-Run Django configuration and migration checks:
-
-```bash
-python manage.py check
-python manage.py makemigrations --check --dry-run
-```
-
-Rebuild the frontend stylesheet and prepare static files:
-
-```bash
-tailwindcss -i frontend_src/tailwind.css -o static/css/app.min.css --minify
-python manage.py collectstatic --noinput
-```
-
-The repository includes tests for the storefront, cart flows, product management, permissions, inventory/CSV/audit workflows, builder compatibility, and frontend behaviour. For deployment confidence, run the suite against the same database engine and settings you intend to use in production. In particular, SQLite success does not replace verification against a live PostgreSQL instance.
-
----
-
-## 🔐 Security and production notes
-
-CoreCraftr includes several application-level safeguards, but a production deployment still needs environment-specific review and infrastructure configuration.
-
-- **Secrets:** never commit `.env`, database passwords, API keys, SMTP credentials, or private keys. `.env.example` is a template only.
-- **Debug mode:** set `DJANGO_DEBUG=False` in production and provide a real `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, and `DJANGO_CSRF_TRUSTED_ORIGINS`.
-- **Database selection:** use PostgreSQL for production and set `DJANGO_ALLOW_SQLITE_FALLBACK=False` so a missing PostgreSQL password cannot silently select SQLite.
-- **HTTPS:** when debug is disabled, the settings enable secure cookies, SSL redirect, and HSTS defaults. Confirm these settings match the proxy/load-balancer topology before deployment.
-- **Access control:** Owner and Inventory Manager permissions are enforced on the server, not just by hiding navigation links.
-- **Checkout integrity:** prices and totals are recalculated server-side, inventory rows are locked during order creation, and stock deductions are performed transactionally.
-- **Uploads and research:** product images are validated, and external reference fetching/specification research includes request and schema safeguards. Review uploaded content and AI-proposed specifications before publishing.
-- **Payment handling:** demo payment methods are simulations only. Do not represent them as a production payment integration.
-- **Git history:** before publishing or deploying, review the full repository history as well as the current working tree for credentials or local database artifacts. Rotate any credentials that may have been exposed in earlier commits; `.gitignore` does not remove files from historical commits.
-
-This project README is not a substitute for a deployment security review. Configure backups, database access, email delivery, HTTPS termination, logging, monitoring, and operational recovery for your hosting environment.
-
----
-
-## ⚠️ Current limitations
-
-- **No live payment gateway:** checkout is a demo flow. It does not process real card/UPI payments or verify payment-provider webhooks.
-- **External AI is optional:** OpenAI, Gemini, and supported search services require user-provided credentials and network access. Without them, deterministic and manual workflows are used.
-- **Database verification:** local project checks may run with SQLite fallback. Test migrations, transactions, and locking behaviour on the PostgreSQL version you plan to deploy.
-- **Browser automation:** the project contains automated application tests, but that is not the same as a full cross-browser visual/end-to-end test matrix.
-- **Operational infrastructure:** production deployment still needs hosting, database provisioning, HTTPS, backup/restore procedures, monitoring, and a release process.
-
----
-
-## 🛣️ Possible next steps
-
-These are potential improvements, not features claimed to be implemented today:
-
-- Integrate a real payment provider with signed webhook verification, refunds, and payment reconciliation.
-- Add automated deployment and CI checks for PostgreSQL-backed environments.
-- Introduce background jobs for long-running specification research and large catalogue operations.
-- Add browser-based end-to-end and visual regression tests for the storefront, builder, and management portal.
-- Expand order fulfilment with shipment tracking, invoice generation, cancellations, and returns.
-- Add richer catalogue provenance and periodic review workflows for hardware specifications.
-
----
-
-## 🤝 Contributing
-
-Contributions, bug reports, and thoughtful feature suggestions are welcome.
-
-1. Fork the repository and create a focused feature branch.
-2. Keep domain logic in the relevant `services/` module where practical, rather than duplicating rules in templates or views.
-3. Add or update tests for changes to business rules, permissions, inventory operations, or compatibility behaviour.
-4. Run `python manage.py check`, `python manage.py makemigrations --check --dry-run`, and `pytest -v` before opening a pull request.
-5. Never include real credentials, customer data, local database files, or private product research in a commit.
-
-For changes to compatibility behaviour, include the relevant input specifications and explain why the expected state is `compatible`, `warning`, `incompatible`, or `unknown`.
+</div>
 
 ---
 
 <div align="center">
-  <p><strong>CoreCraftr — Build Smarter. Build Better.</strong></p>
-  <p><sub>Explore hardware. Plan with confidence. Keep the catalogue in control.</sub></p>
+
+### CoreCraftr
+
+**Build Smarter. Build Better.**
+
+<sub>Built with Python, Django, React and PostgreSQL.</sub>
+
 </div>
