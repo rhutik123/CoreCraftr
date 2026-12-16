@@ -60,6 +60,14 @@ CSRF_TRUSTED_ORIGINS = _env_list(
     else ['https://corecraftr-frontend.vercel.app', 'https://corecraftr-api.vercel.app'],
 )
 
+if not DEBUG and os.environ.get('VERCEL'):
+    for _host in ('corecraftr-api.vercel.app', 'corecraftr-frontend.vercel.app'):
+        if _host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(_host)
+    for _origin in ('https://corecraftr-frontend.vercel.app', 'https://corecraftr-api.vercel.app'):
+        if _origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_origin)
+
 
 # Application definition
 

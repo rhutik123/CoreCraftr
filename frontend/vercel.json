@@ -1,16 +1,16 @@
 {
   "rewrites": [
     {
-      "source": "/api/:path*",
-      "destination": "https://corecraftr-api.vercel.app/api/:path*"
+      "source": "/api/(.*)",
+      "destination": "https://corecraftr-api.vercel.app/api/$1"
     },
     {
-      "source": "/media/:path*",
-      "destination": "https://corecraftr-api.vercel.app/media/:path*"
+      "source": "/media/(.*)",
+      "destination": "https://corecraftr-api.vercel.app/media/$1"
     },
     {
-      "source": "/static/:path*",
-      "destination": "https://corecraftr-api.vercel.app/static/:path*"
+      "source": "/static/(.*)",
+      "destination": "https://corecraftr-api.vercel.app/static/$1"
     },
     {
       "source": "/(.*)",
