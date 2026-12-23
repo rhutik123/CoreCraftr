@@ -189,16 +189,16 @@ export function AssistantPage() {
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
       {/* Header */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="mb-1 flex items-center gap-2 font-mono-tech text-xs uppercase tracking-wider text-[var(--orange)]">
-            <Bot className="h-4 w-4" />
-            Local Agentic Build Assistant
+          <div className="mb-1.5 inline-flex items-center gap-2 rounded-full border border-[var(--orange)]/25 bg-[var(--orange)]/10 px-2.5 py-0.5 font-mono-tech text-[11px] uppercase tracking-wider text-[var(--orange)]">
+            <Bot className="h-3.5 w-3.5" />
+            Agentic Build Assistant
           </div>
-          <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
-            Guided Requirements & Verified Builds
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            Guided Requirements &amp; Verified Builds
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          <p className="mt-1 max-w-2xl text-sm text-[var(--text-secondary)]">
             Describe your budget and workload in plain English. Every part comes from the active catalogue and is verified by the deterministic CompatibilityEngine.
           </p>
         </div>
@@ -206,14 +206,14 @@ export function AssistantPage() {
           <button
             type="button"
             onClick={handleReset}
-            className="neu-control flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium text-[var(--text-primary)]"
+            className="neu-control flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium text-[var(--text-primary)] transition-transform hover:-translate-y-0.5"
           >
             <RefreshCw className="h-4 w-4" />
             New Session
           </button>
           <Link
             to="/builder"
-            className="neu-control flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium text-[var(--orange)]"
+            className="neu-control flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium text-[var(--orange)] transition-transform hover:-translate-y-0.5"
           >
             <Cpu className="h-4 w-4" />
             Classic PC Builder
@@ -221,9 +221,9 @@ export function AssistantPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* Left: Chat & Composer */}
-        <section className="neu-surface flex flex-col rounded-2xl p-5 lg:col-span-5">
+        <section className="neu-surface flex min-h-[460px] flex-col rounded-2xl p-5 lg:col-span-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--text-secondary)]">
               Conversation
@@ -401,11 +401,53 @@ export function AssistantPage() {
                   })}
               </div>
             ) : (
-              <p className="text-xs text-[var(--text-secondary)]">
-                Send a message to see extracted requirements with confirmed/inferred/unknown statuses.
-              </p>
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {['Budget', 'Use Case', 'Resolution', 'Form Factor', 'Brand Prefs', 'RAM / Storage'].map((label) => (
+                  <div key={label} className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--elevated)]/60 p-3">
+                    <div className="font-mono-tech text-[10px] uppercase text-[var(--text-secondary)]">{label}</div>
+                    <div className="mt-1 text-xs text-[var(--text-secondary)]/80">Waiting...</div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
+
+          {!session && (
+            <div className="neu-surface rounded-2xl p-5">
+              <div className="mb-3 font-mono-tech text-xs uppercase tracking-wider text-[var(--text-secondary)]">
+                How This Assistant Works
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-3.5">
+                  <div className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
+                    <Cpu className="h-4 w-4 text-[var(--orange)]" />
+                    Real Catalogue
+                  </div>
+                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                    Searches only active, in-stock SKUs with transparent hard-filter and ranking reason codes.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-3.5">
+                  <div className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                    Deterministic Rules
+                  </div>
+                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                    Compatibility verdicts come strictly from CompatibilityEngine—unknown specs never silently pass.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--elevated)] p-3.5">
+                  <div className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
+                    <Wrench className="h-4 w-4 text-[var(--blue)]" />
+                    Safe Fallback
+                  </div>
+                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                    5 allow-listed read-only tools plus instant Auto / Local / API switching on rate limits.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Proposed Build + Compatibility Verdict */}
           {buildEntries.length > 0 && (
