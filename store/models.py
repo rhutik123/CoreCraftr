@@ -227,6 +227,11 @@ class Product(models.Model):
         default='',
         help_text='Manufacturer datasheet or technical reference for verified specs.',
     )
+    spec_last_verified_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text='Timestamp when structured specs were last verified against source.',
+    )
     rating_avg = models.DecimalField(
         max_digits=3,
         decimal_places=2,
@@ -598,6 +603,11 @@ class HardwareSpecProfile(models.Model):
     target_use_cases = models.JSONField(default=list, blank=True)
     beginner_summary = models.TextField(blank=True, default='')
     tradeoffs_note = models.TextField(blank=True, default='')
+    raw_spec_values = models.JSONField(
+        default=dict,
+        blank=True,
+        help_text='Raw un-normalized source values retained alongside typed normalized fields.',
+    )
 
     def __str__(self):
         return f'Specs for {self.product.name}'

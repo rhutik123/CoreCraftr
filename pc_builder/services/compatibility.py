@@ -35,15 +35,22 @@ class CompatibilityIssue:
     message: str
     affected_slots: list[str] = field(default_factory=list)
     suggestion: str = ''
+    affected_product_ids: list[int] = field(default_factory=list)
+    observed_values: dict = field(default_factory=dict)
+    expected_values: dict = field(default_factory=dict)
 
     def to_dict(self):
         return {
+            'rule_id': self.rule_code,
             'rule_code': self.rule_code,
             'category': self.category,
             'status': self.status,
             'title': self.title,
             'message': self.message,
             'affected_slots': self.affected_slots,
+            'affected_product_ids': self.affected_product_ids,
+            'observed_values': self.observed_values,
+            'expected_values': self.expected_values,
             'suggestion': self.suggestion,
         }
 
@@ -253,6 +260,16 @@ class CompatibilityEngine:
                     suggestion='Consider a 2-stick (2x8GB or 2x16GB) kit or set RAM quantity to 2.',
                 ))
 
+        # Ensure every check carries traceable product IDs for affected slots
+        for check in checks:
+            if not check.affected_product_ids and check.affected_slots:
+                ids = []
+                for slot_name in check.affected_slots:
+                    entry = normalized.get(slot_name)
+                    if entry is not None and getattr(entry[0], 'pk', None) is not None:
+                        ids.append(entry[0].pk)
+                check.affected_product_ids = ids
+
         # Determine overall status
         if not checks:
             if len(normalized) <= 1:
@@ -306,6 +323,11 @@ class CompatibilityEngine:
                 ),
                 affected_slots=['cpu', 'motherboard'],
                 suggestion='Verify socket and CPU support list on the manufacturer website.',
+                observed_values={
+                    'cpu_socket': (cpu_spec.socket or None) if cpu_spec else None,
+                    'motherboard_socket': (mobo_spec.socket or None) if mobo_spec else None,
+                },
+                expected_values={'matching_non_empty_socket': True},
             )
 
         norm_cpu_socket = normalize_socket(cpu_spec.socket)
@@ -322,6 +344,11 @@ class CompatibilityEngine:
                 ),
                 affected_slots=['cpu', 'motherboard'],
                 suggestion=f'Choose a motherboard with socket {cpu_spec.socket} or change your CPU.',
+                observed_values={
+                    'cpu_socket': cpu_spec.socket,
+                    'motherboard_socket': mobo_spec.socket,
+                },
+                expected_values={'motherboard_socket': cpu_spec.socket},
             )
 
         # Sockets match — now check explicit MotherboardCPUSupport override first
@@ -650,6 +677,11 @@ class CompatibilityEngine:
                 title='GPU / Case Clearance Unknown',
                 message=f'Length or clearance specs are incomplete for {gpu.name} or {case.name}.',
                 affected_slots=['gpu', 'case'],
+                observed_values={
+                    'gpu_length_mm': gpu_spec.gpu_length_mm if gpu_spec else None,
+                    'max_gpu_length_mm': case_spec.max_gpu_length_mm if case_spec else None,
+                },
+                expected_values={'gpu_length_mm_le_max_gpu_length_mm': True},
             )
 
         diff = case_spec.max_gpu_length_mm - gpu_spec.gpu_length_mm
@@ -665,6 +697,12 @@ class CompatibilityEngine:
                 ),
                 affected_slots=['gpu', 'case'],
                 suggestion='Choose a shorter dual-fan GPU or a larger mid-tower PC cabinet.',
+                observed_values={
+                    'gpu_length_mm': gpu_spec.gpu_length_mm,
+                    'max_gpu_length_mm': case_spec.max_gpu_length_mm,
+                    'clearance_margin_mm': diff,
+                },
+                expected_values={'max_gpu_length_mm': gpu_spec.gpu_length_mm},
             )
 
         if diff <= 10:
@@ -678,6 +716,12 @@ class CompatibilityEngine:
                     f'(max {case_spec.max_gpu_length_mm} mm). Front-mounted AIO radiators may interfere.'
                 ),
                 affected_slots=['gpu', 'case'],
+                observed_values={
+                    'gpu_length_mm': gpu_spec.gpu_length_mm,
+                    'max_gpu_length_mm': case_spec.max_gpu_length_mm,
+                    'clearance_margin_mm': diff,
+                },
+                expected_values={'recommended_margin_mm': 11},
             )
 
         return CompatibilityIssue(
@@ -1166,6 +1210,8 @@ class CompatibilityEngine:
                 ),
                 affected_slots=['psu', 'gpu', 'cpu'],
                 suggestion=f'Upgrade to at least a {rec_watts}W quality power supply.',
+                observed_values={'psu_wattage': psu_spec.wattage, 'estimated_wattage': est_watts},
+                expected_values={'min_wattage': est_watts, 'recommended_wattage': rec_watts},
             ))
         elif psu_spec.wattage < rec_watts:
             issues.append(CompatibilityIssue(
@@ -1179,6 +1225,8 @@ class CompatibilityEngine:
                 ),
                 affected_slots=['psu', 'gpu'],
                 suggestion=f'Consider a {rec_watts}W+ unit for better headroom and longevity.',
+                observed_values={'psu_wattage': psu_spec.wattage, 'estimated_wattage': est_watts},
+                expected_values={'recommended_wattage': rec_watts},
             ))
         else:
             issues.append(CompatibilityIssue(
@@ -1188,6 +1236,8 @@ class CompatibilityEngine:
                 title='PSU Wattage Adequate',
                 message=f'{psu.name} ({psu_spec.wattage}W) provides solid headroom for estimated {est_watts}W load (rec. {rec_watts}W).',
                 affected_slots=['psu'],
+                observed_values={'psu_wattage': psu_spec.wattage, 'estimated_wattage': est_watts},
+                expected_values={'recommended_wattage': rec_watts},
             ))
 
         # Power connector checks for GPU

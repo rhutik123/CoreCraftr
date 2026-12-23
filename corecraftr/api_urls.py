@@ -1,4 +1,5 @@
 from django.urls import path
+from ai_engine import api_views as agent_api
 from management import api_views as mgmt_api
 from pc_builder import api_views as builder_api
 from store import api_views as store_api
@@ -45,6 +46,11 @@ urlpatterns = [
     path('builder/load/<uuid:build_uuid>/', builder_api.LoadSavedBuildAPIView.as_view(), name='api_builder_load'),
     path('builder/delete/<uuid:build_uuid>/', builder_api.DeleteSavedBuildAPIView.as_view(), name='api_builder_delete'),
     path('builder/add-to-cart/', builder_api.AddBuildToCartAPIView.as_view(), name='api_builder_add_to_cart'),
+
+    # Local Requirement-Gathering Agent
+    path('agent/session/', agent_api.AgentSessionCreateAPIView.as_view(), name='api_agent_create'),
+    path('agent/session/<uuid:session_id>/', agent_api.AgentSessionDetailAPIView.as_view(), name='api_agent_detail'),
+    path('agent/session/<uuid:session_id>/message/', agent_api.AgentSessionMessageAPIView.as_view(), name='api_agent_message'),
 
     # Management Portal
     path('management/dashboard/', mgmt_api.ManagementDashboardAPIView.as_view(), name='api_mgmt_dashboard'),

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  Bot,
   ChevronDown,
   Cpu,
   GitCompareArrows,
@@ -167,6 +168,11 @@ export function Navbar() {
           <NavLink to="/builder" className={navLinkClass}>
             <Cpu className="h-4 w-4 text-[var(--orange)]" />
             PC Builder
+          </NavLink>
+
+          <NavLink to="/assistant" className={navLinkClass}>
+            <Bot className="h-4 w-4 text-[var(--blue)]" />
+            Assistant
           </NavLink>
 
           <NavLink to="/compare" className={navLinkClass}>

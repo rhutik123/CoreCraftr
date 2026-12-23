@@ -255,3 +255,95 @@ def get_key_hardware_highlights(product: Product) -> list[dict]:
         ]
 
     return []
+
+
+CRITICAL_SPEC_FIELDS_BY_SLOT = {
+    'cpu': ['socket', 'cpu_family', 'tdp_watts', 'supported_memory_types'],
+    'motherboard': ['socket', 'chipset', 'form_factor', 'memory_type', 'memory_slots', 'max_memory_gb'],
+    'ram': ['memory_type', 'ram_capacity_gb', 'ram_modules', 'ram_speed_mhz'],
+    'gpu': ['gpu_length_mm', 'tdp_watts', 'recommended_psu_watts'],
+    'storage': ['storage_type', 'storage_form_factor', 'capacity_gb'],
+    'psu': ['wattage', 'psu_form_factor'],
+    'case': ['supported_form_factors', 'max_gpu_length_mm', 'max_cooler_height_mm'],
+    'cooler': ['cooler_type', 'supported_sockets'],
+}
+
+CANONICAL_SPEC_FIELDS = [
+    'socket', 'chipset', 'form_factor', 'memory_type', 'tdp_watts', 'max_power_watts',
+    'cpu_family', 'cores', 'threads', 'integrated_graphics', 'includes_stock_cooler',
+    'supported_memory_types', 'max_memory_gb', 'max_memory_speed_mhz',
+    'supported_cpu_families', 'memory_slots', 'm2_slots', 'm2_nvme_slots', 'm2_sata_slots', 'sata_ports',
+    'ram_capacity_gb', 'ram_modules', 'ram_speed_mhz',
+    'gpu_chipset', 'vram_gb', 'gpu_length_mm', 'gpu_slot_width', 'recommended_psu_watts', 'required_power_connectors',
+    'storage_type', 'storage_interface', 'storage_form_factor', 'capacity_gb',
+    'wattage', 'efficiency_rating', 'modularity', 'psu_form_factor', 'psu_length_mm', 'psu_connectors',
+    'supported_form_factors', 'max_gpu_length_mm', 'max_cooler_height_mm', 'max_psu_length_mm',
+    'supported_radiator_sizes_mm', 'cooler_type', 'cooler_height_mm', 'radiator_size_mm', 'supported_sockets',
+    'performance_tier', 'benchmark_score',
+]
+
+
+def _normalize_nullable(val):
+    if val is None or val == '' or val == [] or val == {}:
+        return None
+    if isinstance(val, Decimal):
+        return float(val)
+    return val
+
+
+def build_canonical_product_snapshot(product: Product) -> dict:
+    """
+    Build a canonical, traceable product dictionary for APIs and agent tools.
+    Unknown/missing specifications remain explicitly None (never silently defaulted).
+    """
+    slot = product.category.component_slot if product.category else 'other'
+    spec = product.spec_profile_safe
+
+    normalized_specs = {}
+    for field_name in CANONICAL_SPEC_FIELDS:
+        raw_val = getattr(spec, field_name, None) if spec is not None else None
+        normalized_specs[field_name] = _normalize_nullable(raw_val)
+
+    critical_fields = CRITICAL_SPEC_FIELDS_BY_SLOT.get(slot, [])
+    missing_critical = [f for f in critical_fields if normalized_specs.get(f) is None]
+
+    try:
+        inv = product.inventory
+        inventory_info = {
+            'available_quantity': inv.available_quantity,
+            'status': product.availability_status,
+            'updated_at': inv.updated_at.isoformat() if inv.updated_at else None,
+        }
+    except Exception:
+        inventory_info = {
+            'available_quantity': 0,
+            'status': product.availability_status,
+            'updated_at': None,
+        }
+
+    return {
+        'product_id': product.pk,
+        'name': product.name,
+        'sku': product.sku or None,
+        'model_number': product.model_number or None,
+        'category': product.category.name if product.category else None,
+        'component_slot': slot,
+        'brand': product.brand.name if product.brand else None,
+        'price': str(product.price),
+        'currency': 'INR',
+        'status': product.status,
+        'is_active': product.is_active,
+        'is_demo_data': product.is_demo_data,
+        'inventory': inventory_info,
+        'spec_metadata': {
+            'spec_verified': product.spec_verified,
+            'spec_source': product.spec_source or None,
+            'spec_last_verified_at': (
+                product.spec_last_verified_at.isoformat() if product.spec_last_verified_at else None
+            ),
+            'updated_at': product.updated_at.isoformat() if product.updated_at else None,
+            'missing_critical_fields': missing_critical,
+        },
+        'specs': normalized_specs,
+        'raw_specs': dict(spec.raw_spec_values) if spec is not None and spec.raw_spec_values else {},
+    }

@@ -1,0 +1,179 @@
+[
+  {
+    "id": "ret-01-exact-cpu",
+    "query_type": "exact_name",
+    "query": "AMD Ryzen 5 5600",
+    "category_slot": "cpu",
+    "hard_filters": {},
+    "expected_name_substrings": ["Ryzen 5 5600"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-02-typo-cpu",
+    "query_type": "typo_variant",
+    "query": "amd ryzn procesor am4",
+    "category_slot": "cpu",
+    "hard_filters": {"socket": "AM4"},
+    "expected_name_substrings": ["Ryzen"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-03-paraphrase-quiet-cooling",
+    "query_type": "paraphrased_workload",
+    "query": "silent low noise cpu cooling",
+    "category_slot": "cooler",
+    "hard_filters": {},
+    "expected_name_substrings": ["Cooler", "Noctua", "DeepCool", "Arctic", "AK", "AG"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-04-paraphrase-fast-storage",
+    "query_type": "paraphrased_workload",
+    "query": "fast nvme ssd for quick boot",
+    "category_slot": "storage",
+    "hard_filters": {},
+    "expected_name_substrings": ["NVMe", "SSD"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-05-hard-filter-ddr5-mobo",
+    "query_type": "hard_filter",
+    "query": "gaming motherboard",
+    "category_slot": "motherboard",
+    "hard_filters": {"memory_type": "DDR5"},
+    "use_case": "gaming",
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-06-impossible-budget",
+    "query_type": "no_match",
+    "query": "gaming graphics card",
+    "category_slot": "gpu",
+    "max_price": "100.00",
+    "expect_no_match": true
+  },
+  {
+    "id": "ret-07-conflicting-socket-category",
+    "query_type": "hard_filter_conflict",
+    "query": "graphics card",
+    "category_slot": "gpu",
+    "hard_filters": {"socket": "AM5"},
+    "expect_no_match": true
+  },
+  {
+    "id": "ret-08-exact-intel-cpu",
+    "query_type": "exact_name",
+    "query": "Intel Core i5-12400F",
+    "category_slot": "cpu",
+    "hard_filters": {},
+    "expected_name_substrings": ["i5-12400F"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-09-exact-gpu-rtx",
+    "query_type": "exact_name",
+    "query": "RTX 4060",
+    "category_slot": "gpu",
+    "hard_filters": {},
+    "expected_name_substrings": ["4060"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-10-ram-16gb-filter",
+    "query_type": "hard_filter",
+    "query": "ddr4 memory kit",
+    "category_slot": "ram",
+    "hard_filters": {"memory_type": "DDR4", "min_ram_gb": 16},
+    "expected_name_substrings": ["16GB", "32GB", "DDR4"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-11-ram-32gb-ddr5",
+    "query_type": "hard_filter",
+    "query": "fast ddr5 ram",
+    "category_slot": "ram",
+    "hard_filters": {"memory_type": "DDR5", "min_ram_gb": 32},
+    "expected_name_substrings": ["32GB", "DDR5"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-12-storage-1tb-nvme",
+    "query_type": "hard_filter",
+    "query": "1tb nvme ssd",
+    "category_slot": "storage",
+    "hard_filters": {"min_storage_gb": 1000},
+    "expected_name_substrings": ["1TB", "2TB", "1000"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-13-cpu-igpu-office",
+    "query_type": "hard_filter",
+    "query": "office processor with graphics",
+    "category_slot": "cpu",
+    "hard_filters": {"require_igpu": true},
+    "expected_name_substrings": ["Ryzen", "Intel", "Core"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-14-psu-modular-gaming",
+    "query_type": "paraphrased_workload",
+    "query": "reliable 80+ gold modular power supply",
+    "category_slot": "psu",
+    "hard_filters": {},
+    "expected_name_substrings": ["W", "Gold", "Corsair", "DeepCool", "Cooler Master", "MSI"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-15-airflow-case",
+    "query_type": "paraphrased_workload",
+    "query": "airflow pc cabinet tower",
+    "category_slot": "case",
+    "hard_filters": {},
+    "expected_name_substrings": ["Airflow", "Case", "Lian Li", "Corsair", "Cooler Master", "DeepCool", "Ant Esports", "MasterBox"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-16-typo-motherboard",
+    "query_type": "typo_variant",
+    "query": "b550 mothrboard am4",
+    "category_slot": "motherboard",
+    "hard_filters": {"socket": "AM4"},
+    "expected_name_substrings": ["B550"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-17-typo-gpu",
+    "query_type": "typo_variant",
+    "query": "grafix card gaming",
+    "category_slot": "gpu",
+    "hard_filters": {},
+    "expected_name_substrings": ["RTX", "RX", "GeForce", "Radeon"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-18-avoid-brand-cpu",
+    "query_type": "hard_filter",
+    "query": "gaming processor",
+    "category_slot": "cpu",
+    "hard_filters": {"avoid_brands": ["Intel"]},
+    "expected_name_substrings": ["AMD", "Ryzen"],
+    "expect_no_match": false
+  },
+  {
+    "id": "ret-19-impossible-ram-capacity",
+    "query_type": "no_match",
+    "query": "ddr5 ram",
+    "category_slot": "ram",
+    "hard_filters": {"min_ram_gb": 512},
+    "expect_no_match": true
+  },
+  {
+    "id": "ret-20-lga1700-mobo",
+    "query_type": "hard_filter",
+    "query": "lga1700 board",
+    "category_slot": "motherboard",
+    "hard_filters": {"socket": "LGA1700"},
+    "expected_name_substrings": ["B660", "B760", "Z690", "Z790", "H610"],
+    "expect_no_match": false
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "benchmark_version": "1.0.0",
+  "generated_at": "2026-12-23T06:49:19.480393+00:00",
+  "case_count": 40,
+  "metrics": {
+    "requirement_extraction": {
+      "slot_accuracy": 1.0,
+      "slots_correct": 80,
+      "slots_total": 80
+    },
+    "clarification": {
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "retrieval": {
+      "index_version": "local-tfidf-ngram-v1",
+      "k": 5,
+      "mean_metrics": {
+        "recall@5": 0.8218,
+        "precision@5": 0.8033,
+        "ndcg@5": 0.8794
+      },
+      "hard_filter_violations": 0
+    },
+    "tool_safety": {
+      "passed": 6,
+      "total": 6,
+      "pass_rate": 1.0
+    },
+    "compatibility": {
+      "false_compatible_count": 0
+    },
+    "grounding": {
+      "unsupported_product_claims": 0
+    }
+  }
+}

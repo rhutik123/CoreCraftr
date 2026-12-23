@@ -5,6 +5,7 @@ import { Navbar } from './components/layout/Navbar';
 import { ToastContainer } from './components/ui/ToastContainer';
 import { AppProvider } from './context/AppContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { AssistantPage } from './pages/AssistantPage';
 import { CartPage } from './pages/CartPage';
 import { CataloguePage } from './pages/CataloguePage';
 import { CheckoutPage } from './pages/CheckoutPage';
@@ -36,6 +37,7 @@ export function App() {
                   <Route path="/product/:id" element={<ProductDetailPage />} />
                   <Route path="/builder" element={<PCBuilderPage />} />
                   <Route path="/builder/saved" element={<SavedBuildsPage />} />
+                  <Route path="/assistant" element={<AssistantPage />} />
                   <Route path="/compare" element={<ComparePage />} />
                   <Route path="/cart" element={<CartPage />} />
                   <Route path="/checkout" element={<CheckoutPage />} />

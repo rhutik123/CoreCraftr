@@ -1,0 +1,428 @@
+{
+  "session_id": "1a2ad793-8786-43c0-b61a-c4543ab6abf7",
+  "turns": [
+    {
+      "input": "I want a new PC build",
+      "status": "clarifying",
+      "clarifications": [
+        {
+          "field": "budget",
+          "question": "What is your target budget (in INR, e.g., 60000 or 1 lakh)?"
+        },
+        {
+          "field": "use_case",
+          "question": "What will you mainly use this PC for (gaming, video editing, programming, office, or mixed)?"
+        }
+      ]
+    },
+    {
+      "input": "Gaming PC for 75000",
+      "status": "completed",
+      "requirements": {
+        "budget": {
+          "value": "75000",
+          "status": "confirmed"
+        },
+        "currency": {
+          "value": "INR",
+          "status": "inferred"
+        },
+        "use_case": {
+          "value": "gaming",
+          "status": "confirmed"
+        },
+        "resolution": {
+          "value": null,
+          "status": "unknown"
+        },
+        "form_factor": {
+          "value": null,
+          "status": "unknown"
+        },
+        "preferred_brands": {
+          "value": [],
+          "status": "not_applicable"
+        },
+        "avoid_brands": {
+          "value": [],
+          "status": "not_applicable"
+        },
+        "slot_brands": {
+          "value": {},
+          "status": "not_applicable"
+        },
+        "excluded_slots": {
+          "value": [],
+          "status": "not_applicable"
+        },
+        "min_ram_gb": {
+          "value": null,
+          "status": "unknown"
+        },
+        "min_storage_gb": {
+          "value": null,
+          "status": "unknown"
+        },
+        "existing_parts": {
+          "value": {},
+          "status": "not_applicable"
+        },
+        "parts_needed": {
+          "value": [
+            "cpu",
+            "motherboard",
+            "ram",
+            "gpu",
+            "storage",
+            "psu",
+            "case",
+            "cooler"
+          ],
+          "status": "inferred"
+        }
+      },
+      "compatibility_verdict": "warning",
+      "selected_product_ids": {
+        "cpu": 7,
+        "motherboard": 14,
+        "ram": 19,
+        "gpu": 26,
+        "storage": 35,
+        "psu": 37,
+        "case": 42,
+        "cooler": 46
+      }
+    }
+  ],
+  "tool_traces": [
+    {
+      "turn": 2,
+      "tool_name": "search_catalogue",
+      "arguments": {
+        "query": "gaming cpu",
+        "category_slot": "cpu",
+        "hard_filters": {},
+        "max_price": "17010",
+        "in_stock_only": true,
+        "use_case": "gaming",
+        "preferred_brands": [],
+        "limit": 8
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "result_count": 4,
+        "eligible_count": 4,
+        "no_match": false
+      },
+      "duration_ms": 12
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_product_details",
+      "arguments": {
+        "product_id": 7
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "product_id": 7
+      },
+      "duration_ms": 2
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_catalogue",
+      "arguments": {
+        "query": "gaming motherboard",
+        "category_slot": "motherboard",
+        "hard_filters": {
+          "socket": "LGA1700"
+        },
+        "max_price": "10397",
+        "in_stock_only": true,
+        "use_case": "gaming",
+        "preferred_brands": [],
+        "limit": 8
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "result_count": 1,
+        "eligible_count": 1,
+        "no_match": false
+      },
+      "duration_ms": 10
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_product_details",
+      "arguments": {
+        "product_id": 14
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "product_id": 14
+      },
+      "duration_ms": 2
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_catalogue",
+      "arguments": {
+        "query": "gaming ram",
+        "category_slot": "ram",
+        "hard_filters": {
+          "memory_type": "DDR4"
+        },
+        "max_price": "6310",
+        "in_stock_only": true,
+        "use_case": "gaming",
+        "preferred_brands": [],
+        "limit": 8
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "result_count": 3,
+        "eligible_count": 3,
+        "no_match": false
+      },
+      "duration_ms": 10
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_product_details",
+      "arguments": {
+        "product_id": 19
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "product_id": 19
+      },
+      "duration_ms": 2
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_catalogue",
+      "arguments": {
+        "query": "gaming gpu",
+        "category_slot": "gpu",
+        "hard_filters": {},
+        "max_price": "30661",
+        "in_stock_only": true,
+        "use_case": "gaming",
+        "preferred_brands": [],
+        "limit": 8
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "result_count": 3,
+        "eligible_count": 3,
+        "no_match": false
+      },
+      "duration_ms": 9
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_product_details",
+      "arguments": {
+        "product_id": 26
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "product_id": 26
+      },
+      "duration_ms": 2
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_catalogue",
+      "arguments": {
+        "query": "gaming storage",
+        "category_slot": "storage",
+        "hard_filters": {},
+        "max_price": "5581",
+        "in_stock_only": true,
+        "use_case": "gaming",
+        "preferred_brands": [],
+        "limit": 8
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "result_count": 3,
+        "eligible_count": 3,
+        "no_match": false
+      },
+      "duration_ms": 9
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_product_details",
+      "arguments": {
+        "product_id": 35
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "product_id": 35
+      },
+      "duration_ms": 2
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_catalogue",
+      "arguments": {
+        "query": "gaming psu",
+        "category_slot": "psu",
+        "hard_filters": {},
+        "max_price": "4724",
+        "in_stock_only": true,
+        "use_case": "gaming",
+        "preferred_brands": [],
+        "limit": 8
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "result_count": 2,
+        "eligible_count": 2,
+        "no_match": false
+      },
+      "duration_ms": 9
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_product_details",
+      "arguments": {
+        "product_id": 37
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "product_id": 37
+      },
+      "duration_ms": 2
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_catalogue",
+      "arguments": {
+        "query": "gaming case",
+        "category_slot": "case",
+        "hard_filters": {},
+        "max_price": "3986",
+        "in_stock_only": true,
+        "use_case": "gaming",
+        "preferred_brands": [],
+        "limit": 8
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "result_count": 2,
+        "eligible_count": 2,
+        "no_match": false
+      },
+      "duration_ms": 9
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_product_details",
+      "arguments": {
+        "product_id": 42
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "product_id": 42
+      },
+      "duration_ms": 2
+    },
+    {
+      "turn": 2,
+      "tool_name": "search_catalogue",
+      "arguments": {
+        "query": "gaming cooler",
+        "category_slot": "cooler",
+        "hard_filters": {},
+        "max_price": "2168",
+        "in_stock_only": true,
+        "use_case": "gaming",
+        "preferred_brands": [],
+        "limit": 8
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "result_count": 1,
+        "eligible_count": 1,
+        "no_match": false
+      },
+      "duration_ms": 9
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_product_details",
+      "arguments": {
+        "product_id": 46
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "product_id": 46
+      },
+      "duration_ms": 2
+    },
+    {
+      "turn": 2,
+      "tool_name": "check_compatibility",
+      "arguments": {
+        "slot_product_ids": {
+          "cpu": 7,
+          "motherboard": 14,
+          "ram": 19,
+          "gpu": 26,
+          "storage": 35,
+          "psu": 37,
+          "case": 42,
+          "cooler": 46
+        }
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "overall_status": "warning",
+        "check_count": 9
+      },
+      "duration_ms": 15
+    },
+    {
+      "turn": 2,
+      "tool_name": "get_inventory",
+      "arguments": {
+        "product_ids": [
+          7,
+          14,
+          19,
+          26,
+          35,
+          37,
+          42,
+          46
+        ]
+      },
+      "status": "ok",
+      "result_summary": {
+        "ok": true,
+        "inventory_count": 8
+      },
+      "duration_ms": 2
+    }
+  ]
+}

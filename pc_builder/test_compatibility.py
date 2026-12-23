@@ -468,3 +468,97 @@ class DeterministicCompatibilityEngineTests(TestCase):
         self.assertEqual(by_id[future_cpu.id]['supported_memory_types'], ['DDR5'])
         self.assertEqual(by_id[future_mobo.id]['chipset'], 'Z890')
         self.assertEqual(by_id[future_mobo.id]['supported_cpu_families'], ['Core Ultra Series 2'])
+
+
+class BlueprintPhase1And2Tests(TestCase):
+    """Tests aligned with Blueprint Phases 1 & 2 (canonical snapshots, freshness, rule shape, boundaries)."""
+
+    def setUp(self):
+        self.engine = CompatibilityEngine()
+
+    def test_canonical_product_snapshot_preserves_unknowns_raw_values_and_freshness(self):
+        from django.utils import timezone
+        from store.services.catalog_service import build_canonical_product_snapshot
+
+        now = timezone.now()
+        cpu = _make_part(
+            'cpu', 'Snapshot Ryzen Test',
+            socket='AM5',
+            cpu_family='Ryzen 7000',
+            raw_spec_values={'socket': 'Socket AM5 (1718-pin)', 'tdp': 'unknown in sheet'},
+        )
+        cpu.spec_source = 'Official Datasheet v1.2'
+        cpu.spec_last_verified_at = now
+        cpu.save(update_fields=['spec_source', 'spec_last_verified_at'])
+
+        snapshot = build_canonical_product_snapshot(cpu)
+        self.assertEqual(snapshot['product_id'], cpu.id)
+        self.assertEqual(snapshot['currency'], 'INR')
+        self.assertEqual(snapshot['specs']['socket'], 'AM5')
+        # Missing critical values must stay explicitly None, never silently defaulted
+        self.assertIsNone(snapshot['specs']['tdp_watts'])
+        self.assertIn('tdp_watts', snapshot['spec_metadata']['missing_critical_fields'])
+        self.assertIn('supported_memory_types', snapshot['spec_metadata']['missing_critical_fields'])
+        # Raw un-normalized values and freshness metadata are preserved
+        self.assertEqual(snapshot['raw_specs']['socket'], 'Socket AM5 (1718-pin)')
+        self.assertEqual(snapshot['spec_metadata']['spec_source'], 'Official Datasheet v1.2')
+        self.assertIsNotNone(snapshot['spec_metadata']['spec_last_verified_at'])
+        self.assertIsNotNone(snapshot['inventory']['updated_at'])
+
+    def test_rule_result_shape_includes_product_ids_and_observed_expected_values(self):
+        cpu = _make_part('cpu', 'Shape CPU AM5', socket='AM5', cpu_family='Ryzen 7000', tdp_watts=65)
+        mobo = _make_part('motherboard', 'Shape Mobo LGA1700', socket='LGA1700', chipset='B760', memory_type='DDR5')
+        report = self.engine.evaluate_products({'cpu': cpu, 'motherboard': mobo})
+        data = report.to_dict()
+        mismatch = next(c for c in data['checks'] if c['rule_id'] == 'CPU_MOBO_SOCKET_MISMATCH')
+        self.assertEqual(mismatch['status'], STATUS_INCOMPATIBLE)
+        self.assertEqual(set(mismatch['affected_product_ids']), {cpu.id, mobo.id})
+        self.assertEqual(mismatch['observed_values']['cpu_socket'], 'AM5')
+        self.assertEqual(mismatch['observed_values']['motherboard_socket'], 'LGA1700')
+        self.assertEqual(mismatch['expected_values']['motherboard_socket'], 'AM5')
+        self.assertTrue(mismatch['message'])
+
+    def test_gpu_case_clearance_boundary_and_unknown_data(self):
+        case_320 = _make_part('case', 'Boundary Case 320mm', supported_form_factors=['ATX'], max_gpu_length_mm=320)
+        case_unknown = _make_part('case', 'Unknown Clearance Case', supported_form_factors=['ATX'])
+        gpu_roomy = _make_part('gpu', 'Roomy 309mm GPU', gpu_length_mm=309, tdp_watts=200)
+        gpu_tight = _make_part('gpu', 'Tight 310mm GPU', gpu_length_mm=310, tdp_watts=200)
+        gpu_over = _make_part('gpu', 'Overlength 321mm GPU', gpu_length_mm=321, tdp_watts=200)
+
+        # >10mm margin passes cleanly
+        roomy_report = self.engine.evaluate_products({'gpu': gpu_roomy, 'case': case_320})
+        self.assertEqual(roomy_report.overall_status, STATUS_COMPATIBLE)
+
+        # <=10mm margin warns as tight fit
+        tight_report = self.engine.evaluate_products({'gpu': gpu_tight, 'case': case_320})
+        self.assertEqual(tight_report.overall_status, STATUS_WARNING)
+
+        # 1mm over fails and includes observed/expected values
+        over_report = self.engine.evaluate_products({'gpu': gpu_over, 'case': case_320})
+        self.assertEqual(over_report.overall_status, STATUS_INCOMPATIBLE)
+        over_check = over_report.to_dict()['checks'][0]
+        self.assertEqual(over_check['observed_values']['clearance_margin_mm'], -1)
+        self.assertEqual(over_check['expected_values']['max_gpu_length_mm'], 321)
+
+        # Missing case clearance produces unknown (never false pass)
+        unknown_report = self.engine.evaluate_products({'gpu': gpu_roomy, 'case': case_unknown})
+        self.assertEqual(unknown_report.overall_status, STATUS_UNKNOWN)
+
+    def test_evaluate_build_and_evaluate_products_match_verdict_and_rules(self):
+        from pc_builder.models import BuildComponent, PCBuild
+
+        cpu = _make_part('cpu', 'Parity CPU', socket='AM5', cpu_family='Ryzen 7000', tdp_watts=65, integrated_graphics=True, includes_stock_cooler=True)
+        mobo = _make_part('motherboard', 'Parity Mobo', socket='LGA1700', chipset='B760', memory_type='DDR5')
+
+        build = PCBuild.objects.create(name='Parity Test Build', session_key='parity-session')
+        BuildComponent.objects.create(build=build, slot='cpu', product=cpu, quantity=1)
+        BuildComponent.objects.create(build=build, slot='motherboard', product=mobo, quantity=1)
+
+        from_build = self.engine.evaluate_build(build).to_dict()
+        from_products = self.engine.evaluate_products({'cpu': cpu, 'motherboard': mobo}).to_dict()
+
+        self.assertEqual(from_build['overall_status'], from_products['overall_status'])
+        self.assertEqual(
+            [c['rule_id'] for c in from_build['checks']],
+            [c['rule_id'] for c in from_products['checks']],
+        )
